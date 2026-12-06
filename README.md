@@ -12,6 +12,7 @@ We built this because we got tired of not being able to tell anymore either, and
 
 ## Quick Start (Zero Install)
 - **Live Conveyor Demo:** Open [`index.html`](index.html) directly in any browser (zero build step, zero CDN dependencies).
+- **Build Your Own Meter (Cartridge Studio):** Open [`build_your_cartridge.html`](build_your_cartridge.html) — pick 3–5 plain-English check-lights for anything you care about, test live counterfactual edits locally, and download a valid `pke-cartridge-v1` JSON.
 - **Personal Kaleidoscope Tool:** Open [`my_kaleidoscope.html`](my_kaleidoscope.html) — point at a color or drop a photo to generate your own 4-band gradient.
 - **Short Video Playlist (`<= 90s` each):** See [`episodes/playlist.json`](episodes/playlist.json):
   - `episodes/ep01_what_it_does.mp4` (`74.0s`) — *What Is This Little Scanner?*
@@ -31,7 +32,7 @@ python3 -I tools/kaleidoscope_1bit_palette.py
 ```
 
 ## Add a Category Cartridge (20 Lines of JSON)
-PKE-01 works for any category you care about — not just fact-checking. Drop a JSON file in [`cartridges/`](cartridges/) following [`cartridges/SCHEMA.md`](cartridges/SCHEMA.md):
+PKE-01 works for any category you care about — not just fact-checking. Build and test one visually in [`build_your_cartridge.html`](build_your_cartridge.html) or drop a JSON file in [`cartridges/`](cartridges/) following [`cartridges/SCHEMA.md`](cartridges/SCHEMA.md):
 - `cartridges/quote_source.json` — Quote & Source
 - `cartridges/recipe_howto.json` — Recipe & How-To
 - `cartridges/crowd_vs_wave.json` — Crowd vs. Copy-Paste Wave

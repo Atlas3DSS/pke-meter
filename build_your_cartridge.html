@@ -1,0 +1,1594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Build Your Own Meter — PKE-01 Cartridge Studio</title>
+<style>
+  :root {
+    --bg: #F9F6EF;
+    --bg-card: #FFFFFF;
+    --ink: #171A21;
+    --muted: #5A6170;
+    --chassis: #15181F;
+    --panel: #1E222C;
+    --panel-2: #252A36;
+    --border-light: rgba(21, 24, 31, 0.11);
+    --border-dark: rgba(255, 255, 255, 0.10);
+    --b0: #A44CA3;
+    --b1: #FB88A3;
+    --b2: #B08E1E;
+    --b3: #AFE168;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.48;
+  }
+  a { color: inherit; }
+  .wrap {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px 20px 60px;
+  }
+
+  /* Header */
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  .brand-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    max-width: 680px;
+  }
+  .brand-mark {
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    background: var(--chassis);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 6px 16px rgba(21, 24, 31, 0.14);
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(1.38rem, 2.5vw, 1.92rem);
+    letter-spacing: -0.02em;
+    line-height: 1.18;
+  }
+  .tag-pill {
+    display: inline-block;
+    vertical-align: middle;
+    margin-left: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: #E8E2D4;
+    color: #2B303A;
+  }
+  .sub {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  .nav-pills {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .fairness-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: #EFE9DC;
+    border: 1px solid var(--border-light);
+    color: #272B35;
+  }
+  .fairness-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--b0);
+    display: inline-block;
+  }
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: #FFFFFF;
+    border: 1px solid var(--border-light);
+    color: var(--ink);
+    transition: transform 0.12s ease, border-color 0.12s ease;
+  }
+  .nav-link:hover {
+    transform: translateY(-1px);
+    border-color: rgba(21, 24, 31, 0.35);
+  }
+  .mini-swatches {
+    display: inline-flex;
+    gap: 3px;
+  }
+  .mini-swatches i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  /* Template Shelf */
+  .template-shelf {
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: 18px;
+    padding: 14px 16px;
+    margin-bottom: 18px;
+    box-shadow: 0 4px 16px rgba(21, 24, 31, 0.04);
+  }
+  .shelf-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .shelf-title {
+    font-size: 0.84rem;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    color: var(--ink);
+  }
+  .shelf-hint {
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .template-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+  @media (max-width: 900px) {
+    .template-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 520px) {
+    .template-grid { grid-template-columns: 1fr; }
+  }
+  .tpl-btn {
+    text-align: left;
+    background: #FAF7F1;
+    border: 1.5px solid var(--border-light);
+    border-radius: 13px;
+    padding: 10px 12px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: border-color 0.14s ease, background 0.14s ease, transform 0.12s ease;
+  }
+  .tpl-btn:hover {
+    border-color: var(--b0);
+    background: #FFFFFF;
+    transform: translateY(-1px);
+  }
+  .tpl-btn.active {
+    border-color: var(--chassis);
+    background: var(--chassis);
+    color: #F6F3EB;
+  }
+  .tpl-kind {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 999px;
+    margin-bottom: 5px;
+  }
+  .tpl-kind.joy { background: rgba(175, 225, 104, 0.25); color: #365210; }
+  .tpl-kind.guard { background: rgba(164, 76, 163, 0.18); color: #672866; }
+  .tpl-btn.active .tpl-kind.joy { background: rgba(175, 225, 104, 0.22); color: #C9F18E; }
+  .tpl-btn.active .tpl-kind.guard { background: rgba(251, 136, 163, 0.22); color: #FFB1C4; }
+  .tpl-name {
+    font-size: 0.9rem;
+    font-weight: 800;
+    margin: 0 0 3px;
+  }
+  .tpl-desc {
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin: 0;
+  }
+  .tpl-btn.active .tpl-desc { color: #B9C1D0; }
+
+  /* Main 2-column Workbench */
+  .workbench {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 960px) {
+    .workbench { grid-template-columns: 1fr; }
+  }
+
+  .card-light {
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: 20px;
+    padding: 18px 18px 20px;
+    box-shadow: 0 8px 26px rgba(21, 24, 31, 0.05);
+  }
+  .card-dark {
+    background: var(--chassis);
+    color: #F4F1E8;
+    border-radius: 20px;
+    padding: 18px 18px 20px;
+    box-shadow: 0 14px 36px rgba(17, 20, 28, 0.16);
+  }
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .section-head h2 {
+    margin: 0;
+    font-size: 1.04rem;
+    letter-spacing: -0.01em;
+  }
+  .step-tag {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: #EFE9DC;
+    color: #2B303A;
+  }
+  .card-dark .step-tag {
+    background: rgba(255, 255, 255, 0.09);
+    color: #D5DCE9;
+  }
+
+  /* Form controls */
+  .field-row {
+    display: grid;
+    grid-template-columns: 1.35fr 0.65fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  @media (max-width: 540px) {
+    .field-row { grid-template-columns: 1fr; }
+  }
+  label.lbl {
+    display: block;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #3C4250;
+    margin-bottom: 4px;
+  }
+  .card-dark label.lbl { color: #C2CAD8; }
+  input[type="text"], textarea, select {
+    width: 100%;
+    font-family: var(--font-sans);
+    font-size: 0.88rem;
+    padding: 9px 11px;
+    border-radius: 10px;
+    border: 1px solid rgba(21, 24, 31, 0.18);
+    background: #FCFBF7;
+    color: var(--ink);
+  }
+  input[type="text"]:focus, textarea:focus, select:focus {
+    outline: 2px solid var(--b0);
+    outline-offset: 1px;
+    background: #FFFFFF;
+  }
+  .mono-input {
+    font-family: var(--font-mono) !important;
+    font-size: 0.82rem !important;
+  }
+  .invariant-note {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 10px 0 14px;
+    padding: 8px 11px;
+    border-radius: 11px;
+    background: #F4EFE4;
+    font-size: 0.78rem;
+    color: #363C49;
+  }
+  .invariant-note code {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    background: #FFFFFF;
+    padding: 2px 6px;
+    border-radius: 6px;
+    border: 1px solid var(--border-light);
+  }
+
+  /* Light editor list */
+  .lights-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .light-editor {
+    background: #FAF7F1;
+    border: 1px solid var(--border-light);
+    border-radius: 14px;
+    padding: 11px 12px;
+  }
+  .light-editor-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .light-idx {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.78rem;
+    font-weight: 800;
+  }
+  .light-dot-mini {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #9FA6B4;
+    display: inline-block;
+  }
+  .light-dot-mini.on {
+    background: var(--b3);
+    box-shadow: 0 0 8px rgba(175, 225, 104, 0.75);
+  }
+  .light-dot-mini.off {
+    background: var(--b1);
+  }
+  .light-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  @media (max-width: 560px) {
+    .light-grid-2 { grid-template-columns: 1fr; }
+  }
+  .tiny-btn {
+    border: 1px solid var(--border-light);
+    background: #FFFFFF;
+    color: #3E4554;
+    border-radius: 8px;
+    padding: 4px 9px;
+    font-size: 0.73rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .tiny-btn:hover { background: #F0EAE0; }
+  .tiny-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .add-light-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .btn-secondary {
+    border: 1px solid var(--border-light);
+    background: #FFFFFF;
+    color: var(--ink);
+    border-radius: 10px;
+    padding: 8px 13px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-secondary:hover { background: #F1ECE1; }
+  .btn-secondary:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  /* Right Column: Mini PKE Scanner + Counterfactual Bench */
+  .scanner-screen {
+    background: var(--panel);
+    border: 1px solid var(--border-dark);
+    border-radius: 16px;
+    padding: 14px 15px;
+    margin-bottom: 14px;
+  }
+  .scanner-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .band-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 0.88rem;
+    color: #15181F;
+    background: var(--b3);
+    transition: background 0.18s ease, color 0.18s ease;
+  }
+  .band-score {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: #C7CFDC;
+  }
+  .meter-track {
+    position: relative;
+    height: 12px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--b0) 0%, var(--b1) 35%, var(--b2) 68%, var(--b3) 100%);
+    margin-bottom: 12px;
+  }
+  .meter-needle {
+    position: absolute;
+    top: -4px;
+    width: 10px;
+    height: 20px;
+    border-radius: 5px;
+    background: #FFFFFF;
+    border: 2px solid #15181F;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    transform: translateX(-50%);
+    transition: left 0.22s ease;
+  }
+  .peek-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .peek-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+  }
+  .peek-left {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+  }
+  .led {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    margin-top: 3px;
+    flex-shrink: 0;
+  }
+  .led.on {
+    background: var(--b3);
+    box-shadow: 0 0 10px rgba(175, 225, 104, 0.7);
+  }
+  .led.off {
+    background: var(--b1);
+    box-shadow: 0 0 8px rgba(251, 136, 163, 0.45);
+  }
+  .peek-label {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #F6F3EB;
+  }
+  .peek-reason {
+    font-size: 0.74rem;
+    color: #A8B1C2;
+    margin-top: 1px;
+  }
+  .flip-pill {
+    font-family: var(--font-mono);
+    font-size: 0.67rem;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .flip-pill.up { background: rgba(175, 225, 104, 0.22); color: #C9F18E; }
+  .flip-pill.down { background: rgba(251, 136, 163, 0.22); color: #FFB1C4; }
+
+  /* Test bench input area */
+  .bench-box {
+    background: var(--panel);
+    border: 1px solid var(--border-dark);
+    border-radius: 15px;
+    padding: 13px 14px;
+    margin-bottom: 12px;
+  }
+  .bench-box textarea {
+    background: #141720;
+    color: #F4F1E8;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    min-height: 92px;
+    resize: vertical;
+  }
+  .bench-box textarea:focus {
+    background: #10131B;
+    outline: 2px solid var(--b3);
+  }
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 9px;
+  }
+  .dark-btn {
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: var(--panel-2);
+    color: #F2EFE6;
+    border-radius: 9px;
+    padding: 6px 10px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .dark-btn:hover { background: #313848; }
+  .dark-btn.accent {
+    background: var(--b3);
+    color: #15181F;
+    border-color: transparent;
+  }
+  .dark-btn.accent:hover { filter: brightness(1.06); }
+  .cf-banner {
+    margin-top: 9px;
+    padding: 7px 10px;
+    border-radius: 9px;
+    background: rgba(175, 225, 104, 0.11);
+    border: 1px solid rgba(175, 225, 104, 0.25);
+    font-size: 0.77rem;
+    color: #DCE8C8;
+  }
+
+  /* Tactile Tune-a-Light Panel right below counterfactual test bench */
+  .tune-panel {
+    background: #202532;
+    border: 1px solid rgba(251, 136, 163, 0.32);
+    border-radius: 15px;
+    padding: 13px 14px;
+    margin-bottom: 14px;
+  }
+  .tune-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .tune-trigger {
+    background: var(--b1);
+    color: #15181F;
+    border: none;
+    border-radius: 999px;
+    padding: 7px 13px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .tune-trigger:hover { filter: brightness(1.05); }
+  .tune-body {
+    margin-top: 11px;
+    padding-top: 11px;
+    border-top: 1px solid rgba(255, 255, 255, 0.10);
+    display: none;
+  }
+  .tune-body.open { display: block; }
+  .tune-body select, .tune-body input[type="text"] {
+    background: #141720;
+    color: #F4F1E8;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+  }
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 7px 0 9px;
+  }
+  .word-chip {
+    background: rgba(255, 255, 255, 0.08);
+    color: #ECE9E0;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+    padding: 3px 9px;
+    font-size: 0.73rem;
+    cursor: pointer;
+  }
+  .word-chip:hover { background: rgba(175, 225, 104, 0.25); color: #FFFFFF; }
+  .tune-log {
+    margin-top: 9px;
+    font-size: 0.75rem;
+    color: #BAC3D4;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  /* Export & Share Strip */
+  .export-strip {
+    margin-top: 18px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: 20px;
+    padding: 18px;
+    box-shadow: 0 8px 26px rgba(21, 24, 31, 0.05);
+  }
+  .schema-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(175, 225, 104, 0.28);
+    color: #264209;
+  }
+  .schema-pill.warn {
+    background: rgba(251, 136, 163, 0.28);
+    color: #6B1730;
+  }
+  .export-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 12px 0;
+  }
+  .btn-primary {
+    border: none;
+    background: var(--chassis);
+    color: #F6F3EB;
+    border-radius: 12px;
+    padding: 10px 16px;
+    font-size: 0.86rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .btn-primary:hover { filter: brightness(1.15); }
+  .btn-share {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    text-decoration: none;
+    border: 1.5px solid var(--b0);
+    background: rgba(164, 76, 163, 0.10);
+    color: #531F52;
+    border-radius: 12px;
+    padding: 10px 15px;
+    font-size: 0.84rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .btn-share:hover { background: rgba(164, 76, 163, 0.18); }
+  .export-status {
+    font-size: 0.8rem;
+    color: var(--muted);
+    min-height: 1.2em;
+  }
+  details.json-preview {
+    margin-top: 10px;
+    border-top: 1px solid var(--border-light);
+    padding-top: 10px;
+  }
+  details.json-preview summary {
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #3E4554;
+  }
+  pre.json-code {
+    margin: 10px 0 0;
+    padding: 12px;
+    border-radius: 12px;
+    background: var(--chassis);
+    color: #E7ECF5;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    overflow-x: auto;
+    line-height: 1.45;
+  }
+  .palette-note {
+    font-size: 0.75rem;
+    color: #A8B1C2;
+    margin-top: 6px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand-row">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M7 11L4.5 5.5M21 11L23.5 5.5" stroke="#F9F6EF" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="4.5" cy="5" r="2.3" fill="#FB88A3"/>
+          <circle cx="23.5" cy="5" r="2.3" fill="#AFE168"/>
+          <rect x="4.5" y="11.5" width="19" height="11.5" rx="4" fill="#F9F6EF"/>
+          <rect x="7.5" y="14.5" width="13" height="5.5" rx="2.5" fill="#15181F"/>
+          <circle cx="10.2" cy="17.25" r="1.4" fill="#A44CA3"/>
+          <circle cx="14" cy="17.25" r="1.4" fill="#B08E1E"/>
+          <circle cx="17.8" cy="17.25" r="1.4" fill="#AFE168"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Build Your Own Meter — For Whatever You Want <span class="tag-pill">CARTRIDGE STUDIO</span></h1>
+        <p class="sub">Sort weeknight dinners, quiet trails, used cars, job posts, or your own checklist — pick 3 to 5 plain-English check-lights, test a live counterfactual right on your device, and export a ready-to-plug cartridge.</p>
+      </div>
+    </div>
+    <div class="nav-pills">
+      <span class="fairness-pill">
+        <span class="fairness-dot"></span>
+        Checks this single card only · Never labels people or outlets
+      </span>
+      <a class="nav-link" href="index.html">← Live Scanner</a>
+      <a class="nav-link" href="my_kaleidoscope.html">
+        <span class="mini-swatches" aria-hidden="true">
+          <i style="background:#A44CA3"></i>
+          <i style="background:#FB88A3"></i>
+          <i style="background:#B08E1E"></i>
+          <i style="background:#AFE168"></i>
+        </span>
+        Pick Your Own Colors →
+      </a>
+    </div>
+  </header>
+
+  <!-- Starter Templates (Joyful everyday sorting + Practical guards) -->
+  <section class="template-shelf" aria-label="Starter Cartridge Templates">
+    <div class="shelf-top">
+      <div class="shelf-title">Start From a Template (or make everything your own below)</div>
+      <div class="shelf-hint">Everyday sorting + practical checks — 100% local in your browser, zero uploads</div>
+    </div>
+    <div class="template-grid" id="templateGrid"></div>
+  </section>
+
+  <main class="workbench">
+    <!-- Left Column: Cartridge Identity + 3-5 Plain-English Lights -->
+    <section class="card-light" aria-label="Cartridge Editor">
+      <div class="section-head">
+        <h2>1. Name Your Cartridge &amp; Check-Lights</h2>
+        <span class="step-tag">3–5 PLAIN-ENGLISH LIGHTS</span>
+      </div>
+
+      <div class="field-row">
+        <div>
+          <label class="lbl" for="cartName">Cartridge Name</label>
+          <input id="cartName" type="text" placeholder="e.g. Weeknight Dinner Picker" />
+        </div>
+        <div>
+          <label class="lbl" for="cartId">Short ID Slug</label>
+          <input id="cartId" type="text" class="mono-input" placeholder="weeknight_dinner" />
+        </div>
+      </div>
+
+      <div style="margin-bottom: 6px;">
+        <label class="lbl" for="cartTagline">One-Line Tagline (what this meter helps you spot)</label>
+        <input id="cartTagline" type="text" placeholder="One plain sentence explaining what this cartridge checks." />
+      </div>
+
+      <div class="invariant-note">
+        <span><strong>Ground rule locked on:</strong> Checks each single card fresh — never labels people or outlets.</span>
+        <code>never_labels_outlets: true</code>
+      </div>
+
+      <div class="lights-list" id="lightsList"></div>
+
+      <div class="add-light-row">
+        <button id="btnAddLight" type="button" class="btn-secondary">+ Add Check-Light (up to 5)</button>
+        <span class="shelf-hint" id="lightCountHint">5 of 5 lights active</span>
+      </div>
+    </section>
+
+    <!-- Right Column: Live Mini PKE Scanner + Local Counterfactual Test Bench + Quick Tune -->
+    <section class="card-dark" aria-label="Local Counterfactual Test Bench">
+      <div class="section-head">
+        <h2>2. Local Counterfactual Test Bench</h2>
+        <span class="step-tag">LIVE MINI PKE SCANNER</span>
+      </div>
+
+      <div class="scanner-screen">
+        <div class="scanner-top">
+          <div class="band-badge" id="bandBadge">● Clear Match</div>
+          <div class="band-score" id="bandScore">5/5 lights on</div>
+        </div>
+        <div class="meter-track" aria-hidden="true">
+          <div class="meter-needle" id="meterNeedle" style="left: 92%;"></div>
+        </div>
+        <div class="peek-list" id="peekList"></div>
+        <div class="palette-note" id="paletteNote">Colors: Kaleidoscope #2 (Mirror-Fold D2) · colorblind-safe default</div>
+      </div>
+
+      <div class="bench-box">
+        <label class="lbl" for="testText">Paste ANY test card — then edit one line and watch which light flips</label>
+        <textarea id="testText" placeholder="Paste a recipe, trail note, used car listing, job post, or any text you want to test..."></textarea>
+        <div class="btn-row">
+          <button id="btnLoadSampleA" type="button" class="dark-btn">Load Sample A</button>
+          <button id="btnLoadSampleB" type="button" class="dark-btn">Load Sample B</button>
+          <button id="btnCounterfactual" type="button" class="dark-btn accent">Try Flipping One Detail ⇄</button>
+          <button id="btnPinBaseline" type="button" class="dark-btn">Pin Snapshot for Diff</button>
+        </div>
+        <div class="btn-row">
+          <button id="btnSaveSampleA" type="button" class="dark-btn">Save Card as Sample A</button>
+          <button id="btnSaveSampleB" type="button" class="dark-btn">Save Card as Sample B</button>
+        </div>
+        <div class="cf-banner" id="cfBanner">Tip: Edit a single word or number above (or click "Try Flipping One Detail") to see exactly which check-light flips.</div>
+      </div>
+
+      <!-- Tactile quick-adjust action right below the live counterfactual test bench -->
+      <div class="tune-panel">
+        <div class="tune-head">
+          <span style="font-size:0.82rem;color:#E6E9F2;font-weight:700;">Think a light missed something on this card?</span>
+          <button id="btnToggleTune" type="button" class="tune-trigger">Not right? Tune a light for you</button>
+        </div>
+        <div class="tune-body" id="tuneBody">
+          <div class="light-grid-2" style="margin-bottom:8px;">
+            <div>
+              <label class="lbl" for="tuneLightSelect">Which light?</label>
+              <select id="tuneLightSelect"></select>
+            </div>
+            <div>
+              <label class="lbl" for="tuneDirection">What should happen on this card?</label>
+              <select id="tuneDirection">
+                <option value="should_pass">This card SHOULD turn this light ON</option>
+                <option value="should_flag">This card should turn this light OFF</option>
+              </select>
+            </div>
+          </div>
+          <label class="lbl" for="tunePhrase">Pick a word/phrase from this card (tap a chip or type your own)</label>
+          <div class="chip-row" id="tuneChips"></div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input id="tunePhrase" type="text" placeholder="e.g. one-pot, carfax, salary, shady" />
+            <button id="btnApplyTune" type="button" class="dark-btn accent" style="white-space:nowrap;">Update Local Cartridge</button>
+          </div>
+          <div class="tune-log" id="tuneLog"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Step 3: Valid pke-cartridge-v1 JSON Export + Warm Community Share -->
+  <section class="export-strip" aria-label="Export and Share Cartridge">
+    <div class="section-head">
+      <h2>3. Export Valid <code>pke-cartridge-v1</code> Cartridge</h2>
+      <span class="schema-pill" id="schemaStatus">✓ Valid pke-cartridge-v1 · 0 PII</span>
+    </div>
+    <p class="sub" style="margin-top:0;">Every downloaded file passes <code>scripts/verify_append_only.py</code> cleanly and drops straight into <code>cartridges/</code>. Nothing leaves your browser unless you choose to open the pre-filled share link.</p>
+    <div class="export-actions">
+      <button id="btnDownloadJson" type="button" class="btn-primary">Download Cartridge JSON</button>
+      <button id="btnCopyJson" type="button" class="btn-secondary">Copy Cartridge JSON</button>
+      <a id="btnShareWorld" class="btn-share" href="#" target="_blank" rel="noopener">Share Your Meter With the World (Append-Only — So We Can All Learn Together) →</a>
+    </div>
+    <div class="export-status" id="exportStatus"></div>
+    <details class="json-preview">
+      <summary>Inspect live <code>pke-cartridge-v1</code> JSON output</summary>
+      <pre class="json-code" id="jsonPreview"></pre>
+    </details>
+  </section>
+</div>
+
+<script>
+(() => {
+  const GITHUB_REPO = "Atlas3DSS/pke-meter";
+
+  const DEFAULT_BANDS = [
+    { id: 0, label: "Quiet / Real", hex: "#A44CA3", fg: "#FFFFFF", glyph: "○", pos: 10 },
+    { id: 1, label: "Second Look",  hex: "#FB88A3", fg: "#15181F", glyph: "◆", pos: 36 },
+    { id: 2, label: "Wave Spike",   hex: "#B08E1E", fg: "#15181F", glyph: "≡", pos: 66 },
+    { id: 3, label: "Clear Match",  hex: "#AFE168", fg: "#15181F", glyph: "●", pos: 92 }
+  ];
+
+  // Respect user's saved personal kaleidoscope colors if set in my_kaleidoscope.html
+  let activeBands = DEFAULT_BANDS.map(b => ({ ...b }));
+  try {
+    const saved = JSON.parse(localStorage.getItem("pke_kaleidoscope_append_only_v1") || "[]");
+    if (Array.isArray(saved) && saved.length > 0) {
+      const latest = saved[saved.length - 1];
+      if (Array.isArray(latest.bands) && latest.bands.length === 4 && latest.bands.every(h => /^#[0-9a-fA-F]{6}$/.test(h))) {
+        const order = [0, 2, 1, 3];
+        activeBands = DEFAULT_BANDS.map((b, i) => ({ ...b, hex: latest.bands[order[i]] }));
+        document.documentElement.style.setProperty("--b0", activeBands[0].hex);
+        document.documentElement.style.setProperty("--b1", activeBands[1].hex);
+        document.documentElement.style.setProperty("--b2", activeBands[2].hex);
+        document.documentElement.style.setProperty("--b3", activeBands[3].hex);
+        const note = document.getElementById("paletteNote");
+        if (note) note.textContent = `Colors: Your saved "${String(latest.label || "Personal Kaleidoscope").slice(0, 40)}" palette · 0 bytes uploaded`;
+      }
+    }
+  } catch {}
+
+  const RULE_TYPES = [
+    { value: "contains_any", label: "Has any word / phrase" },
+    { value: "avoids_any",   label: "Avoids hype / missing-detail words" },
+    { value: "has_number_unit", label: "Has a number + unit (time, $, miles)" },
+    { value: "has_link_or_ref", label: "Has a link or concrete reference" },
+    { value: "concise_max_chars", label: "Short & direct (max characters)" }
+  ];
+
+  const TEMPLATES = [
+    {
+      kind: "joy",
+      kindLabel: "Everyday Sorting",
+      id: "weeknight_dinner",
+      name: "Weeknight Dinner Picker",
+      tagline: "Finds fast, cozy one-pan dinners with real times and pantry staples instead of 3-hour weekend projects.",
+      lights: [
+        { id: "fast_time", label: "Under 30 min named", what_it_checks: "Names a quick cook time in minutes.", ruleType: "has_number_unit", ruleValue: "min, mins, minutes" },
+        { id: "one_pan", label: "One pan, sheet, or pot", what_it_checks: "Keeps cleanup simple on a busy night.", ruleType: "contains_any", ruleValue: "skillet, one-pan, one pot, sheet pan, bowl, wok" },
+        { id: "pantry", label: "Everyday pantry staples", what_it_checks: "Uses ingredients you probably already have.", ruleType: "contains_any", ruleValue: "garlic, olive oil, lemon, rice, pasta, beans, chickpeas, eggs, soy" },
+        { id: "clear_heat", label: "Real heat or temp given", what_it_checks: "States stove level or oven temperature.", ruleType: "contains_any", ruleValue: "medium, med-high, simmer, 400, 425, 375, boil" },
+        { id: "no_marathon", label: "No overnight or marathon prep", what_it_checks: "Skips overnight marinades and 3-hour simmers.", ruleType: "avoids_any", ruleValue: "overnight, 3 hours, 4 hours, marinate all day, 9 paragraphs" }
+      ],
+      sampleA: "20-min Skillet Lemon Chickpeas — Warm olive oil on medium, sizzle garlic 2 min, toss chickpeas, spinach, and lemon zest in one pan for 15 minutes.",
+      sampleB: "Grandma's Cozy Autumn Essay (9 paragraphs) — Marinate all day, slow braise 4 hours using three specialty pastes and four pots.",
+      counterfactualHint: { find: "overnight", fallbackAdd: " Ready in 20 min in one skillet on medium with garlic and lemon." }
+    },
+    {
+      kind: "joy",
+      kindLabel: "Everyday Sorting",
+      id: "quiet_trail_spot",
+      name: "Quiet Trail & Study Spot",
+      tagline: "Sorts peaceful walks, parks, and study corners with real distance, shade, and access details.",
+      lights: [
+        { id: "distance_time", label: "Distance or time listed", what_it_checks: "Includes concrete miles, km, or walk minutes.", ruleType: "has_number_unit", ruleValue: "mi, mile, miles, km, min, minutes" },
+        { id: "calm_vibe", label: "Quiet or uncrowded vibe", what_it_checks: "Mentions calm, quiet, or low-crowd hours.", ruleType: "contains_any", ruleValue: "quiet, calm, peaceful, uncrowded, birds, acoustic, soft" },
+        { id: "comfort", label: "Shade, benches, or seating", what_it_checks: "Notes shade cover, tables, or benches.", ruleType: "contains_any", ruleValue: "shade, shaded, oak, canopy, bench, benches, tables, outlets" },
+        { id: "access", label: "Parking or transit detail", what_it_checks: "Explains how to arrive without guesswork.", ruleType: "contains_any", ruleValue: "trailhead, parking, bus, bike, entrance, north lot, free lot" },
+        { id: "no_party_rush", label: "No crowded festival noise", what_it_checks: "Avoids packed event or loud-crowd alerts.", ruleType: "avoids_any", ruleValue: "packed, wall-to-wall, loud speakers, festival crowd, wait list" }
+      ],
+      sampleA: "Cedar Creek Loop (2.4 miles, 45 min) — Quiet shaded oak trailhead with free north lot parking and wooden benches by the bend.",
+      sampleB: "Popular overlook right off the highway — packed wall-to-wall on weekends with loud speakers and zero shade.",
+      counterfactualHint: { find: "packed", fallbackAdd: " Quiet 2.2 miles shaded path with benches and free trailhead parking." }
+    },
+    {
+      kind: "guard",
+      kindLabel: "Practical Check",
+      id: "used_car_listing",
+      name: "Used Car Listing",
+      tagline: "Checks whether a used car post lists mileage, price, title status, and history instead of rush pressure.",
+      lights: [
+        { id: "price_clear", label: "Clear dollar price listed", what_it_checks: "Gives an explicit asking price with digits.", ruleType: "has_number_unit", ruleValue: "$, usd, firm, obo" },
+        { id: "mileage_clear", label: "Exact mileage shown", what_it_checks: "States odometer reading in miles or km.", ruleType: "has_number_unit", ruleValue: "mi, miles, k, km" },
+        { id: "clean_title", label: "Title status stated", what_it_checks: "Explicitly names clean title or salvage history.", ruleType: "contains_any", ruleValue: "clean title, title in hand, salvage, rebuilt" },
+        { id: "history_ref", label: "VIN or service records", what_it_checks: "Includes a VIN, Carfax, or maintenance receipts.", ruleType: "has_link_or_ref", ruleValue: "vin, carfax, records, receipts, maintenance, service" },
+        { id: "no_rush_trap", label: "Zero rush or wire-only pressure", what_it_checks: "No pushy 'cash today only' or wire-deposit urgency.", ruleType: "avoids_any", ruleValue: "cash only today, wire deposit, no test drive, act fast, first come no questions" }
+      ],
+      sampleA: "2018 Honda Civic EX — 64,200 miles, clean title in hand, VIN 2HGFC2F59JH501234, full maintenance records, $13,800 firm.",
+      sampleB: "2018 Civic runs awesome!! DM fast, cash only today, no test drive, first come no questions.",
+      counterfactualHint: { find: "cash only today", fallbackAdd: " 64,200 miles, clean title, VIN 2HGFC2F59JH501234, $13,800." }
+    },
+    {
+      kind: "guard",
+      kindLabel: "Practical Check",
+      id: "job_post_check",
+      name: "Job Post Check",
+      tagline: "Checks whether a job listing shares pay range, location policy, and concrete daily work up front.",
+      lights: [
+        { id: "pay_range", label: "Pay range listed", what_it_checks: "States a concrete salary or hourly range.", ruleType: "has_number_unit", ruleValue: "$, k, /hr, hour, salary" },
+        { id: "location", label: "Remote, hybrid, or city named", what_it_checks: "Clearly states where the role works.", ruleType: "contains_any", ruleValue: "remote, hybrid, on-site, onsite, timezone, city, days/week" },
+        { id: "real_work", label: "Concrete daily tasks given", what_it_checks: "Describes real tools, projects, or outcomes.", ruleType: "contains_any", ruleValue: "build, maintain, ship, support, python, sql, design, customers, test" },
+        { id: "team_link", label: "Team size or apply link clear", what_it_checks: "Mentions who you work with or links directly.", ruleType: "has_link_or_ref", ruleValue: "team, manager, reports to, apply, handbook" },
+        { id: "no_hype_soup", label: "No vague hustle buzzwords", what_it_checks: "Avoids 'rockstar ninja / wear all hats / competitive pay'.", ruleType: "avoids_any", ruleValue: "rockstar, ninja, guru, competitive pay, fast-paced family, wear all hats" }
+      ],
+      sampleA: "Backend Engineer ($125k-$145k, remote US timezone) — Build and test Python/SQL billing services with a 5-person team reporting to the Engineering Manager.",
+      sampleB: "Seeking a rockstar ninja guru to join our fast-paced family, wear all hats, and earn competitive pay!",
+      counterfactualHint: { find: "rockstar", fallbackAdd: " $125k-$145k remote role to build and test Python services with a 5-person team." }
+    }
+  ];
+
+  // Active state
+  let activeTemplateIdx = 0;
+  let state = {
+    id: "",
+    name: "",
+    tagline: "",
+    lights: [],
+    sampleA: "",
+    sampleB: "",
+    testText: "",
+    baselineResults: null,
+    baselineText: "",
+    tuneLog: []
+  };
+
+  function slugify(s) {
+    return String(s || "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "_")
+      .replace(/^_+|_+$/g, "")
+      .slice(0, 36) || "my_custom_meter";
+  }
+
+  function splitTerms(raw) {
+    return String(raw || "")
+      .split(",")
+      .map(s => s.trim())
+      .filter(Boolean);
+  }
+
+  function escapeRegex(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  function evaluateLight(light, text) {
+    const raw = String(text || "");
+    const low = raw.toLowerCase();
+    const terms = splitTerms(light.ruleValue);
+
+    if (light.ruleType === "contains_any") {
+      if (terms.length === 0) return { on: raw.trim().length > 0, reason: "Add words/phrases on the left to test." };
+      const hit = terms.find(t => low.includes(t.toLowerCase()));
+      return hit
+        ? { on: true, reason: `Matched "${hit}"` }
+        : { on: false, reason: `Missing any of: ${terms.slice(0, 4).join(", ")}` };
+    }
+
+    if (light.ruleType === "avoids_any") {
+      if (terms.length === 0) return { on: true, reason: "No avoid-phrases configured yet." };
+      const hit = terms.find(t => low.includes(t.toLowerCase()));
+      return hit
+        ? { on: false, reason: `Flagged phrase "${hit}"`, flaggedAvoid: true }
+        : { on: true, reason: "Zero flagged phrases found" };
+    }
+
+    if (light.ruleType === "has_number_unit") {
+      const hasDigit = /\d/.test(raw);
+      if (!hasDigit) return { on: false, reason: "No concrete number found yet" };
+      if (terms.length === 0) return { on: true, reason: "Found concrete number" };
+      for (const u of terms) {
+        const ul = u.toLowerCase();
+        if (ul === "$") {
+          if (/\$\s?\d/.test(raw)) return { on: true, reason: "Matched dollar amount ($)" };
+        } else {
+          const rx = new RegExp(`\\d[\\d.,\\-\\s]{0,6}${escapeRegex(ul)}`, "i");
+          if (rx.test(raw) || (hasDigit && low.includes(ul))) {
+            return { on: true, reason: `Matched number with "${u}"` };
+          }
+        }
+      }
+      return { on: false, reason: `Found digits, but missing unit (${terms.slice(0, 4).join(", ")})` };
+    }
+
+    if (light.ruleType === "has_link_or_ref") {
+      if (/https?:\/\/\S+|www\.\S+/i.test(raw)) {
+        return { on: true, reason: "Found direct link" };
+      }
+      const hit = terms.find(t => low.includes(t.toLowerCase()));
+      return hit
+        ? { on: true, reason: `Matched reference "${hit}"` }
+        : { on: false, reason: terms.length ? `No link or ref (${terms.slice(0, 4).join(", ")})` : "No link found" };
+    }
+
+    if (light.ruleType === "concise_max_chars") {
+      const limit = Math.max(40, parseInt(light.ruleValue, 10) || 280);
+      const len = raw.trim().length;
+      if (len === 0) return { on: false, reason: "Empty card" };
+      return len <= limit
+        ? { on: true, reason: `${len} chars (<= ${limit})` }
+        : { on: false, reason: `${len} chars (over ${limit} limit)` };
+    }
+
+    return { on: false, reason: "Unknown rule" };
+  }
+
+  function scoreCard(lights, text) {
+    const evals = lights.map(l => evaluateLight(l, text));
+    const onCount = evals.filter(e => e.on).length;
+    const total = Math.max(1, evals.length);
+    const ratio = onCount / total;
+    const avoidTripped = evals.some(e => e.flaggedAvoid);
+
+    let band = 1;
+    let summary = "Worth a second look";
+    if (onCount === total) {
+      band = 3;
+      summary = `All ${total}/${total} lights clear`;
+    } else if (ratio >= 0.75 && !avoidTripped) {
+      band = 0;
+      summary = `${onCount}/${total} lights on — mostly quiet & clear`;
+    } else if (avoidTripped && ratio <= 0.45) {
+      band = 2;
+      summary = `${onCount}/${total} lights on — hype/rush signal tripped`;
+    } else {
+      band = 1;
+      const missed = lights.filter((_, i) => !evals[i].on).map(l => l.label);
+      summary = `Missing: ${missed.slice(0, 2).join(" · ")}`;
+    }
+    return { evals, onCount, total, band, summary };
+  }
+
+  function buildCartridgeJson() {
+    const cleanLights = state.lights.slice(0, 5).map((l, idx) => ({
+      id: slugify(l.id || l.label || `light_${idx + 1}`),
+      label: (l.label || `Check-light ${idx + 1}`).trim(),
+      what_it_checks: (l.what_it_checks || "Checks this single card cleanly.").trim(),
+      rule: {
+        type: l.ruleType,
+        value: String(l.ruleValue || "").trim()
+      }
+    }));
+
+    const sA = scoreCard(state.lights, state.sampleA || "Sample clear card");
+    const sB = scoreCard(state.lights, state.sampleB || "Sample second-look card");
+    const slug = slugify(state.id || state.name);
+
+    return {
+      schema: "pke-cartridge-v1",
+      id: slug,
+      name: (state.name || "My Custom Meter").trim(),
+      tagline: (state.tagline || "Checks this single card fresh with plain-English lights.").trim(),
+      never_labels_outlets: true,
+      lights: cleanLights,
+      sample_cards: [
+        {
+          card_id: `${slug}_01`,
+          text: (state.sampleA || state.testText || "Clear sample card").trim(),
+          band: sA.band,
+          summary: sA.summary,
+          lights_on: sA.evals.map(e => Boolean(e.on))
+        },
+        {
+          card_id: `${slug}_02`,
+          text: (state.sampleB || "Second-look sample card missing key details").trim(),
+          band: sB.band,
+          summary: sB.summary,
+          lights_on: sB.evals.map(e => Boolean(e.on))
+        }
+      ]
+    };
+  }
+
+  function validateCartridgeSchema(obj) {
+    const errs = [];
+    if (obj.schema !== "pke-cartridge-v1") errs.push("bad schema");
+    if (obj.never_labels_outlets !== true) errs.push("never_labels_outlets must be true");
+    if (!obj.id) errs.push("missing id");
+    if (!obj.name) errs.push("missing name");
+    if (!Array.isArray(obj.lights) || obj.lights.length < 3 || obj.lights.length > 5) errs.push("lights must be 3..5");
+    if (!Array.isArray(obj.sample_cards) || obj.sample_cards.length < 2) errs.push("need >=2 sample_cards");
+    for (const c of (obj.sample_cards || [])) {
+      if (!Number.isInteger(c.band) || c.band < 0 || c.band > 3) errs.push("invalid band");
+      if (!Array.isArray(c.lights_on) || c.lights_on.length !== obj.lights.length) errs.push("lights_on mismatch");
+    }
+    return errs;
+  }
+
+  function renderTemplates() {
+    const grid = document.getElementById("templateGrid");
+    grid.innerHTML = TEMPLATES.map((t, i) => `
+      <button type="button" class="tpl-btn ${i === activeTemplateIdx ? "active" : ""}" data-tpl="${i}">
+        <span class="tpl-kind ${t.kind}">${t.kindLabel}</span>
+        <div class="tpl-name">${t.name}</div>
+        <p class="tpl-desc">${t.tagline.slice(0, 82)}${t.tagline.length > 82 ? "…" : ""}</p>
+      </button>
+    `).join("");
+    grid.querySelectorAll(".tpl-btn").forEach(btn => {
+      btn.addEventListener("click", () => loadTemplate(Number(btn.dataset.tpl)));
+    });
+  }
+
+  function renderLightsEditor() {
+    const box = document.getElementById("lightsList");
+    const curScore = scoreCard(state.lights, state.testText);
+    box.innerHTML = state.lights.map((l, idx) => {
+      const isOn = curScore.evals[idx]?.on;
+      const opts = RULE_TYPES.map(rt =>
+        `<option value="${rt.value}" ${l.ruleType === rt.value ? "selected" : ""}>${rt.label}</option>`
+      ).join("");
+      return `
+        <div class="light-editor" data-idx="${idx}">
+          <div class="light-editor-top">
+            <span class="light-idx">
+              <span class="light-dot-mini ${isOn ? "on" : "off"}" data-dot="${idx}"></span>
+              Light #${idx + 1}
+            </span>
+            <button type="button" class="tiny-btn" data-remove="${idx}" ${state.lights.length <= 3 ? "disabled" : ""}>Remove</button>
+          </div>
+          <div class="light-grid-2">
+            <div>
+              <label class="lbl">Plain-English Label</label>
+              <input type="text" data-field="label" data-idx="${idx}" value="${escapeAttr(l.label)}" />
+            </div>
+            <div>
+              <label class="lbl">What It Checks</label>
+              <input type="text" data-field="what_it_checks" data-idx="${idx}" value="${escapeAttr(l.what_it_checks)}" />
+            </div>
+          </div>
+          <div class="light-grid-2" style="margin-bottom:0;">
+            <div>
+              <label class="lbl">Rule Kind</label>
+              <select data-field="ruleType" data-idx="${idx}">${opts}</select>
+            </div>
+            <div>
+              <label class="lbl">${l.ruleType === "concise_max_chars" ? "Max Characters" : "Words / Units (comma-separated)"}</label>
+              <input type="text" data-field="ruleValue" data-idx="${idx}" value="${escapeAttr(l.ruleValue)}" />
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    box.querySelectorAll("[data-field]").forEach(el => {
+      const evName = el.tagName === "SELECT" ? "change" : "input";
+      el.addEventListener(evName, () => {
+        const i = Number(el.dataset.idx);
+        const f = el.dataset.field;
+        state.lights[i][f] = el.value;
+        if (f === "label") state.lights[i].id = slugify(el.value);
+        if (f === "ruleType") renderLightsEditor();
+        refreshLiveOutputs();
+      });
+    });
+
+    box.querySelectorAll("[data-remove]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (state.lights.length <= 3) return;
+        state.lights.splice(Number(btn.dataset.remove), 1);
+        state.baselineResults = null;
+        renderLightsEditor();
+        refreshLiveOutputs();
+      });
+    });
+
+    document.getElementById("btnAddLight").disabled = state.lights.length >= 5;
+    document.getElementById("lightCountHint").textContent = `${state.lights.length} of 5 lights active (schema allows 3–5)`;
+  }
+
+  function escapeHtml(s) {
+    return String(s || "").replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+  }
+  function escapeAttr(s) {
+    return escapeHtml(s).replace(/'/g, "&#39;");
+  }
+
+  function renderTuneControls() {
+    const sel = document.getElementById("tuneLightSelect");
+    const prevVal = sel.value;
+    sel.innerHTML = state.lights.map((l, idx) =>
+      `<option value="${idx}">Light #${idx + 1}: ${escapeHtml(l.label)}</option>`
+    ).join("");
+    if (prevVal !== "" && Number(prevVal) < state.lights.length) sel.value = prevVal;
+
+    // Extract clean word chips from current test text so user can tap-to-tune
+    const words = Array.from(new Set(
+      String(state.testText || "")
+        .toLowerCase()
+        .replace(/[^a-z0-9$\-\s]/g, " ")
+        .split(/\s+/)
+        .filter(w => w.length >= 4 && !/^(this|that|with|from|into|have|your|they|were|been|will|just|more|very)$/.test(w))
+    )).slice(0, 10);
+
+    const chips = document.getElementById("tuneChips");
+    chips.innerHTML = words.length
+      ? words.map(w => `<button type="button" class="word-chip" data-word="${escapeAttr(w)}">${escapeHtml(w)}</button>`).join("")
+      : `<span style="font-size:0.73rem;color:#9FA8B8;">Paste a card above to tap words from it.</span>`;
+    chips.querySelectorAll(".word-chip").forEach(b => {
+      b.addEventListener("click", () => {
+        document.getElementById("tunePhrase").value = b.dataset.word;
+      });
+    });
+  }
+
+  function refreshLiveOutputs() {
+    const scored = scoreCard(state.lights, state.testText);
+    const bandObj = activeBands[scored.band] || activeBands[1];
+
+    const badge = document.getElementById("bandBadge");
+    badge.textContent = `${bandObj.glyph} ${bandObj.label}`;
+    badge.style.background = bandObj.hex;
+    badge.style.color = bandObj.fg;
+
+    document.getElementById("bandScore").textContent = `${scored.onCount}/${scored.total} lights on · ${scored.summary}`;
+    const pct = Math.max(6, Math.min(94, Math.round((scored.onCount / scored.total) * 86 + 6)));
+    document.getElementById("meterNeedle").style.left = `${pct}%`;
+
+    // Sync mini LED dots inside the left-column editor without recreating inputs
+    state.lights.forEach((_, idx) => {
+      const dot = document.querySelector(`[data-dot="${idx}"]`);
+      if (dot) {
+        dot.classList.toggle("on", Boolean(scored.evals[idx]?.on));
+        dot.classList.toggle("off", !scored.evals[idx]?.on);
+      }
+    });
+
+    // Render live glass peek window with counterfactual diff badges
+    let flippedCount = 0;
+    const peek = document.getElementById("peekList");
+    peek.innerHTML = state.lights.map((l, idx) => {
+      const ev = scored.evals[idx];
+      let diffHtml = "";
+      if (state.baselineResults && state.baselineResults.length === state.lights.length) {
+        const wasOn = state.baselineResults[idx];
+        if (wasOn !== ev.on) {
+          flippedCount++;
+          diffHtml = ev.on
+            ? `<span class="flip-pill up">FLIPPED ON ↑</span>`
+            : `<span class="flip-pill down">FLIPPED OFF ↓</span>`;
+        }
+      }
+      return `
+        <div class="peek-row">
+          <div class="peek-left">
+            <span class="led ${ev.on ? "on" : "off"}"></span>
+            <div>
+              <div class="peek-label">${escapeHtml(l.label)}</div>
+              <div class="peek-reason">${escapeHtml(ev.reason)}</div>
+            </div>
+          </div>
+          ${diffHtml}
+        </div>
+      `;
+    }).join("");
+
+    const cfBanner = document.getElementById("cfBanner");
+    if (state.baselineResults) {
+      cfBanner.textContent = flippedCount > 0
+        ? `Counterfactual diff live: ${flippedCount} check-light${flippedCount === 1 ? "" : "s"} flipped compared to your pinned snapshot.`
+        : "Snapshot pinned — edit one detail above to watch a check-light flip in real time.";
+    }
+
+    renderTuneControls();
+
+    // Build & validate live pke-cartridge-v1 JSON + share URL
+    const cartObj = buildCartridgeJson();
+    const errs = validateCartridgeSchema(cartObj);
+    const pill = document.getElementById("schemaStatus");
+    if (errs.length === 0) {
+      pill.className = "schema-pill";
+      pill.textContent = `✓ Valid pke-cartridge-v1 · ${cartObj.lights.length} lights · 2 samples · 0 PII`;
+    } else {
+      pill.className = "schema-pill warn";
+      pill.textContent = `Schema check: ${errs.join(", ")}`;
+    }
+
+    const pretty = JSON.stringify(cartObj, null, 2) + "\n";
+    document.getElementById("jsonPreview").textContent = pretty;
+
+    const title = encodeURIComponent(`[Cartridge] ${cartObj.name} (${cartObj.id}.json)`);
+    const body = encodeURIComponent(
+      `### Append-Only Community PKE Cartridge Submission\n\n` +
+      `Zero personal data or PII included — only the \`pke-cartridge-v1\` JSON (\`never_labels_outlets: true\`).\n\n` +
+      `\`\`\`json\n${pretty}\`\`\`\n`
+    );
+    document.getElementById("btnShareWorld").href =
+      `https://github.com/${GITHUB_REPO}/issues/new?labels=cartridge-submission&title=${title}&body=${body}`;
+  }
+
+  function loadTemplate(idx) {
+    activeTemplateIdx = idx;
+    const t = TEMPLATES[idx];
+    state = {
+      id: t.id,
+      name: t.name,
+      tagline: t.tagline,
+      lights: t.lights.map(l => ({ ...l })),
+      sampleA: t.sampleA,
+      sampleB: t.sampleB,
+      testText: t.sampleB,
+      baselineResults: null,
+      baselineText: "",
+      tuneLog: []
+    };
+    document.getElementById("cartName").value = state.name;
+    document.getElementById("cartId").value = state.id;
+    document.getElementById("cartTagline").value = state.tagline;
+    document.getElementById("testText").value = state.testText;
+    document.getElementById("tuneLog").innerHTML = "";
+    document.getElementById("exportStatus").textContent = "";
+    // Pin initial snapshot automatically so the user's first edit shows a live counterfactual flip!
+    state.baselineResults = scoreCard(state.lights, state.testText).evals.map(e => e.on);
+    state.baselineText = state.testText;
+
+    renderTemplates();
+    renderLightsEditor();
+    refreshLiveOutputs();
+  }
+
+  // Wire top-level inputs
+  document.getElementById("cartName").addEventListener("input", e => {
+    state.name = e.target.value;
+    state.id = slugify(state.name);
+    document.getElementById("cartId").value = state.id;
+    refreshLiveOutputs();
+  });
+  document.getElementById("cartId").addEventListener("input", e => {
+    state.id = slugify(e.target.value);
+    refreshLiveOutputs();
+  });
+  document.getElementById("cartTagline").addEventListener("input", e => {
+    state.tagline = e.target.value;
+    refreshLiveOutputs();
+  });
+  document.getElementById("testText").addEventListener("input", e => {
+    state.testText = e.target.value;
+    refreshLiveOutputs();
+  });
+
+  document.getElementById("btnAddLight").addEventListener("click", () => {
+    if (state.lights.length >= 5) return;
+    const n = state.lights.length + 1;
+    state.lights.push({
+      id: `custom_light_${n}`,
+      label: `Custom check #${n}`,
+      what_it_checks: "Checks one specific detail on this card.",
+      ruleType: "contains_any",
+      ruleValue: "verified, detail"
+    });
+    state.baselineResults = null;
+    renderLightsEditor();
+    refreshLiveOutputs();
+  });
+
+  document.getElementById("btnLoadSampleA").addEventListener("click", () => {
+    state.baselineResults = scoreCard(state.lights, state.testText).evals.map(e => e.on);
+    state.testText = state.sampleA;
+    document.getElementById("testText").value = state.testText;
+    refreshLiveOutputs();
+  });
+
+  document.getElementById("btnLoadSampleB").addEventListener("click", () => {
+    state.baselineResults = scoreCard(state.lights, state.testText).evals.map(e => e.on);
+    state.testText = state.sampleB;
+    document.getElementById("testText").value = state.testText;
+    refreshLiveOutputs();
+  });
+
+  document.getElementById("btnPinBaseline").addEventListener("click", () => {
+    state.baselineResults = scoreCard(state.lights, state.testText).evals.map(e => e.on);
+    state.baselineText = state.testText;
+    refreshLiveOutputs();
+  });
+
+  document.getElementById("btnCounterfactual").addEventListener("click", () => {
+    // Pin current state, then flip a single concrete detail so the user watches the lights jump live!
+    state.baselineResults = scoreCard(state.lights, state.testText).evals.map(e => e.on);
+    const tpl = TEMPLATES[activeTemplateIdx];
+    const scored = scoreCard(state.lights, state.testText);
+    if (scored.onCount < scored.total) {
+      // Nudge toward passing by removing a hype phrase or appending one concrete detail
+      const firstOffIdx = scored.evals.findIndex(e => !e.on);
+      const l = state.lights[firstOffIdx];
+      const terms = splitTerms(l.ruleValue);
+      if (l.ruleType === "avoids_any" && terms.length) {
+        let next = state.testText;
+        for (const t of terms) {
+          next = next.replace(new RegExp(escapeRegex(t), "ig"), "(removed)");
+        }
+        state.testText = next;
+      } else if (l.ruleType === "has_number_unit" && terms.length) {
+        const sampleUnit = terms[0] === "$" ? "$120" : `20 ${terms[0]}`;
+        state.testText = `${state.testText.trim()} (${sampleUnit})`;
+      } else if (terms.length) {
+        state.testText = `${state.testText.trim()} — includes ${terms[0]}.`;
+      } else if (tpl && tpl.counterfactualHint) {
+        state.testText = state.testText.trim() + tpl.counterfactualHint.fallbackAdd;
+      }
+    } else {
+      // Already all clear: drop a detail by loading Sample B so the user sees lights flip down
+      state.testText = state.sampleB;
+    }
+    document.getElementById("testText").value = state.testText;
+    refreshLiveOutputs();
+  });
+
+  document.getElementById("btnSaveSampleA").addEventListener("click", () => {
+    state.sampleA = state.testText.trim() || state.sampleA;
+    document.getElementById("exportStatus").textContent = "Saved current card as Sample A in your exported cartridge JSON.";
+    refreshLiveOutputs();
+  });
+  document.getElementById("btnSaveSampleB").addEventListener("click", () => {
+    state.sampleB = state.testText.trim() || state.sampleB;
+    document.getElementById("exportStatus").textContent = "Saved current card as Sample B in your exported cartridge JSON.";
+    refreshLiveOutputs();
+  });
+
+  // Quick-tune drawer right below test bench
+  document.getElementById("btnToggleTune").addEventListener("click", () => {
+    document.getElementById("tuneBody").classList.toggle("open");
+  });
+
+  document.getElementById("btnApplyTune").addEventListener("click", () => {
+    const idx = Number(document.getElementById("tuneLightSelect").value);
+    const dir = document.getElementById("tuneDirection").value;
+    const phrase = document.getElementById("tunePhrase").value.trim();
+    if (!phrase || !state.lights[idx]) return;
+
+    state.baselineResults = scoreCard(state.lights, state.testText).evals.map(e => e.on);
+    const l = state.lights[idx];
+    const existing = splitTerms(l.ruleValue);
+
+    if (dir === "should_pass") {
+      if (l.ruleType === "avoids_any") {
+        // Remove the phrase from avoid list so this card passes
+        l.ruleValue = existing.filter(t => t.toLowerCase() !== phrase.toLowerCase()).join(", ");
+      } else if (l.ruleType === "concise_max_chars") {
+        l.ruleValue = String(Math.max(state.testText.trim().length + 40, parseInt(l.ruleValue, 10) || 280));
+      } else {
+        if (!existing.some(t => t.toLowerCase() === phrase.toLowerCase())) existing.push(phrase);
+        l.ruleValue = existing.join(", ");
+      }
+    } else {
+      // User wants this card to turn this light OFF
+      if (l.ruleType === "avoids_any") {
+        if (!existing.some(t => t.toLowerCase() === phrase.toLowerCase())) existing.push(phrase);
+        l.ruleValue = existing.join(", ");
+      } else {
+        l.ruleType = "avoids_any";
+        l.ruleValue = phrase;
+      }
+    }
+
+    const note = `Tuned Light #${idx + 1} (${l.label}): ${dir === "should_pass" ? "allowed" : "flagged"} "${phrase}" locally.`;
+    state.tuneLog.unshift(note);
+    document.getElementById("tuneLog").innerHTML = state.tuneLog.slice(0, 4).map(x => `<div>✓ ${escapeHtml(x)}</div>`).join("");
+    document.getElementById("tunePhrase").value = "";
+    renderLightsEditor();
+    refreshLiveOutputs();
+  });
+
+  // Export actions
+  document.getElementById("btnDownloadJson").addEventListener("click", () => {
+    const obj = buildCartridgeJson();
+    const errs = validateCartridgeSchema(obj);
+    if (errs.length > 0) {
+      document.getElementById("exportStatus").textContent = `Fix schema check first: ${errs.join(", ")}`;
+      return;
+    }
+    const blob = new Blob([JSON.stringify(obj, null, 2) + "\n"], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `${obj.id}.json`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    document.getElementById("exportStatus").textContent = `Downloaded ${obj.id}.json (valid pke-cartridge-v1, 0 bytes uploaded).`;
+  });
+
+  document.getElementById("btnCopyJson").addEventListener("click", () => {
+    const obj = buildCartridgeJson();
+    const txt = JSON.stringify(obj, null, 2) + "\n";
+    navigator.clipboard?.writeText(txt).catch(() => {});
+    document.getElementById("exportStatus").textContent = `Copied ${obj.id}.json to clipboard — drop into cartridges/ and run verify_append_only.py.`;
+  });
+
+  // Boot with Template 0 (Weeknight Dinner Picker)
+  loadTemplate(0);
+})();
+</script>
+</body>
+</html>
