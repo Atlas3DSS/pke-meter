@@ -1,0 +1,18 @@
+{
+  "schema": "pke-cartridge-v1",
+  "id": "crowd_vs_wave",
+  "name": "Crowd vs. Copy-Paste",
+  "tagline": "Separates varied everyday human replies from the exact same line repeated dozens of times in seconds.",
+  "never_labels_outlets": true,
+  "lights": [
+    {"id": "variety", "label": "Distinct human phrasing", "what_it_checks": "Replies use varied natural wording."},
+    {"id": "pacing", "label": "Natural arrival pacing", "what_it_checks": "Replies do not arrive in identical-millisecond batches."},
+    {"id": "context_reply", "label": "Responds to actual details", "what_it_checks": "Replies reference specific parts of the card."},
+    {"id": "cross_post", "label": "No identical cross-thread paste", "what_it_checks": "Exact string not pasted across unrelated posts."},
+    {"id": "card_only", "label": "Checks this thread only", "what_it_checks": "Never stamps a blanket label on accounts."}
+  ],
+  "sample_cards": [
+    {"card_id": "cw_01", "text": "Neighborhood park cleanup thread — 28 neighbors asking about gloves, parking, and coffee.", "band": 0, "summary": "Varied everyday crowd", "lights_on": [true, true, true, true, true]},
+    {"card_id": "cw_02", "text": "Exact same 19-word promotional line posted 42 times in 90 seconds across unrelated threads.", "band": 2, "summary": "Synchronized copy-paste burst", "lights_on": [false, false, false, false, true]}
+  ]
+}

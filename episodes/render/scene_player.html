@@ -1,0 +1,2110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PKE-01 Studio Broadcast Renderer (1280×720)</title>
+<style>
+  :root {
+    --bg: #F9F6EF;
+    --bg-dot: #E3DBCD;
+    --surface: #FFFFFF;
+    --surface-soft: #F3EFE6;
+    --border-soft: #DED7C8;
+    --chassis: #15181F;
+    --chassis-mid: #1F2430;
+    --chassis-edge: #353C4D;
+    --ink: #15181F;
+    --ink-muted: #555D6D;
+    --brass: #DFB968;
+
+    /* Kaleidoscope #2 [Mirror-Fold D2] */
+    --plum: #A44CA3;
+    --rose: #FB88A3;
+    --ochre: #B08E1E;
+    --meadow: #AFE168;
+    --curve-grad: linear-gradient(90deg, #A44CA3 0%, #FB88A3 34%, #B08E1E 67%, #AFE168 100%);
+
+    --font-display: "Noto Sans Display", "Noto Sans", system-ui, sans-serif;
+    --font-body: "Noto Sans", system-ui, sans-serif;
+    --font-mono: "DejaVu Sans Mono", monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    width: 1280px; height: 720px;
+    overflow: hidden;
+    background: var(--bg);
+    font-family: var(--font-body);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .frame {
+    position: relative;
+    width: 1280px;
+    height: 720px;
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(circle at 25% 5%, rgba(255,255,255,0.96), transparent 52%),
+      radial-gradient(var(--bg-dot) 1.3px, transparent 1.3px);
+    background-size: 100% 100%, 22px 22px;
+    overflow: hidden;
+  }
+
+  /* Top 4px Kaleidoscope #2 progress hairline */
+  .progress-track {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: rgba(21, 24, 31, 0.08);
+    z-index: 60;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--curve-grad);
+  }
+
+  /* ── Top Broadcast Header (y: 6..48) ── */
+  .top-bar {
+    position: absolute;
+    top: 10px; left: 24px; right: 24px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 40;
+  }
+
+  .ep-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--chassis);
+    color: #F9F6EF;
+    padding: 6px 14px 6px 10px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(21,24,31,0.18);
+  }
+  .ep-tag {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--meadow);
+    color: #15181F;
+    font-weight: 700;
+  }
+
+  .fairness-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #FFFFFF;
+    border: 1.5px solid #D7CFC0;
+    color: #2A303D;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    box-shadow: 0 3px 10px rgba(21,24,31,0.06);
+  }
+  .fairness-dot {
+    width: 9px; height: 9px; border-radius: 50%;
+    background: var(--meadow);
+    box-shadow: 0 0 8px rgba(175,225,104,0.9);
+  }
+
+  /* ── Main Studio Stage (y: 54..576, strictly above caption zone!) ── */
+  .stage-area {
+    position: absolute;
+    top: 54px; left: 24px; right: 24px;
+    height: 522px;
+  }
+
+  /* ── Wide Studio View (Left Conveyor + Right Diagnostic Screen) ── */
+  .wide-view {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    gap: 18px;
+    transform-origin: 365px 210px;
+  }
+
+  .left-studio {
+    position: relative;
+    width: 756px;
+    height: 522px;
+    background: #FFFFFF;
+    border: 1.8px solid var(--border-soft);
+    border-radius: 22px;
+    box-shadow: 0 12px 30px rgba(21,24,31,0.08);
+    overflow: hidden;
+  }
+
+  /* Mini Cartridge Rack at Top of Left Studio */
+  .mini-rack {
+    position: absolute;
+    top: 12px; left: 16px; right: 16px;
+    height: 46px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    z-index: 10;
+  }
+  .mini-cart {
+    position: relative;
+    border-radius: 10px;
+    background: #F4EFE6;
+    border: 1.5px solid #DCD4C5;
+    padding: 8px 10px 6px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12.2px;
+    font-weight: 700;
+    color: #363C4A;
+    overflow: hidden;
+  }
+  .mini-cart::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: var(--mc-col);
+  }
+  .mini-cart.active {
+    background: var(--chassis);
+    color: #F9F6EF;
+    border-color: var(--mc-col);
+    box-shadow: 0 4px 12px rgba(21,24,31,0.22);
+  }
+  .mc-glyph {
+    font-size: 13px;
+    font-weight: 900;
+    color: var(--mc-col);
+  }
+
+  .studio-canvas-wrap {
+    position: absolute;
+    top: 66px; left: 14px; right: 14px; bottom: 14px;
+    border-radius: 16px;
+    background: linear-gradient(180deg, #FCFBF7 0%, #F4EFE5 74%, #EAE2D3 100%);
+    border: 1.5px solid #DFD7C8;
+    overflow: hidden;
+  }
+
+  .studio-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Moving Post Card on Conveyor */
+  .vid-card {
+    position: absolute;
+    top: 230px;
+    left: 364px;
+    width: 344px;
+    background: #FFFFFF;
+    border: 2.5px solid #D7CFC0;
+    border-radius: 14px;
+    padding: 11px 14px 10px;
+    box-shadow: 0 11px 24px rgba(21,24,31,0.16), 0 2px 0 #CBC2B2;
+    transform: translate(-50%, 0);
+  }
+  .vid-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .vid-card-handle {
+    font-size: 12px;
+    font-weight: 700;
+    color: #363C4A;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .vid-avatar {
+    width: 20px; height: 20px; border-radius: 50%;
+    background: var(--chassis); color: #F9F6EF;
+    font-size: 9.5px; font-weight: 800;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .vid-stamp {
+    font-size: 10.6px;
+    font-weight: 800;
+    padding: 2.5px 9px;
+    border-radius: 999px;
+    background: #ECEFF4;
+    color: #2A303E;
+    white-space: nowrap;
+  }
+  .vid-card-body {
+    font-size: 13.2px;
+    line-height: 1.38;
+    color: var(--ink);
+    margin: 0 0 8px;
+  }
+  .vid-card-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.2px;
+    color: var(--ink-muted);
+    border-top: 1px dashed #DFD8CA;
+    padding-top: 6px;
+    font-weight: 700;
+  }
+
+  .vid-peek-pill {
+    position: absolute;
+    left: 50%;
+    top: 192px;
+    transform: translateX(-50%);
+    background: rgba(21, 24, 31, 0.96);
+    color: #F9F6EF;
+    padding: 5px 15px;
+    border-radius: 999px;
+    font-size: 12.2px;
+    font-weight: 700;
+    border: 2px solid var(--meadow);
+    box-shadow: 0 5px 16px rgba(15,18,24,0.3);
+    white-space: nowrap;
+  }
+
+  /* Subtle floating badge on left studio — kept strictly left of antenna tip (x < 218)! */
+  .stage-callout-tag {
+    position: absolute;
+    left: 14px;
+    top: 12px;
+    max-width: 204px;
+    line-height: 1.28;
+    background: var(--chassis);
+    color: #F9F6EF;
+    border: 2px solid var(--meadow);
+    border-radius: 11px;
+    padding: 6px 11px;
+    font-size: 11.8px;
+    font-weight: 700;
+    box-shadow: 0 8px 18px rgba(21,24,31,0.22);
+    opacity: 0;
+  }
+
+  /* ── Right Diagnostic Console (width: 458px, height: 522px) ── */
+  .right-console {
+    position: relative;
+    width: 458px;
+    height: 522px;
+    background: var(--chassis);
+    border: 2px solid var(--chassis-edge);
+    border-radius: 22px;
+    padding: 14px 15px;
+    box-shadow: 0 16px 36px rgba(21,24,31,0.28);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow: hidden;
+  }
+
+  .bezel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 10.6px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #A4ACBC;
+    padding: 0 2px;
+  }
+
+  .vid-curve-box {
+    background: #0D0F15;
+    border: 1.5px solid #2A303E;
+    border-radius: 12px;
+    padding: 9px 12px 8px;
+  }
+  .vid-curve-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 700;
+    color: #C7CEDC;
+    margin-bottom: 7px;
+  }
+  .vid-curve-track-wrap {
+    position: relative;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    margin-bottom: 5px;
+  }
+  .vid-curve-track {
+    width: 100%;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--curve-grad);
+  }
+  .vid-curve-needle {
+    position: absolute;
+    top: 50%;
+    left: 12%;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    border: 3.5px solid #AFE168;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 16px #AFE168;
+  }
+  .vid-curve-labels {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    font-size: 10.4px;
+    font-weight: 700;
+    color: #939CAE;
+  }
+  .vid-curve-labels span:nth-child(2),
+  .vid-curve-labels span:nth-child(3) { text-align: center; }
+  .vid-curve-labels span:nth-child(4) { text-align: right; }
+
+  .vid-screen {
+    border-radius: 14px;
+    overflow: hidden;
+    background: #1B1F2A;
+    border: 2.5px solid #8991A3;
+    box-shadow: 0 0 26px rgba(137,145,163,0.22);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .vid-screen-banner {
+    background: #8991A3;
+    color: #15181F;
+    padding: 8px 13px 8px;
+  }
+  .vid-banner-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2px;
+  }
+  .vid-banner-kicker {
+    font-size: 10.6px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .vid-banner-glyph {
+    width: 20px; height: 20px;
+    border-radius: 6px;
+    background: rgba(21,24,31,0.18);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 12.5px; font-weight: 900;
+  }
+  .vid-banner-pill {
+    font-size: 10.2px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(21,24,31,0.16);
+    white-space: nowrap;
+  }
+  .vid-screen-headline {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 18.8px;
+    line-height: 1.18;
+    font-weight: 700;
+  }
+
+  .vid-screen-body {
+    padding: 8px 12px 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    flex: 1;
+  }
+  .vid-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .vid-chip {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3.5px 8px;
+    border-radius: 7px;
+    background: rgba(249,246,239,0.10);
+    border: 1px solid rgba(249,246,239,0.18);
+    color: #F6F2EA;
+  }
+
+  .vid-lights-box {
+    background: #11141B;
+    border: 1px solid #2A303E;
+    border-radius: 10px;
+    padding: 7px 10px;
+    flex: 1;
+  }
+  .vid-lights-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10.2px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #9FA8B9;
+    margin-bottom: 5px;
+  }
+  .vid-lights-ul {
+    list-style: none;
+    margin: 0; padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4.2px;
+  }
+  .vid-light-li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: #F9F6EF;
+    opacity: 0.28;
+  }
+  .vid-light-li.lit { opacity: 1; }
+  .vid-lg {
+    width: 18px; height: 18px;
+    border-radius: 5px;
+    flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 900;
+    background: #252B38; color: #6F7788;
+  }
+
+  .vid-screen-foot {
+    font-size: 11px;
+    font-weight: 600;
+    color: #A9B1C2;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* Tactile Wrong? Tell Us Button (visible cleanly in Ep 3) */
+  .vid-wrong-btn {
+    border: 2px solid var(--rose);
+    background: linear-gradient(180deg, #FFF3F6 0%, #FDCBD7 100%);
+    color: #15181F;
+    border-radius: 11px;
+    padding: 8px 14px;
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    box-shadow: 0 3px 0 #B5546E;
+    transform-origin: center;
+  }
+  .vid-wrong-btn.pressed {
+    transform: translateY(2px) scale(0.985);
+    box-shadow: 0 1px 0 #B5546E;
+  }
+  .vid-wrong-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--plum);
+    box-shadow: 0 0 9px rgba(164,76,163,0.9);
+  }
+
+  /* ── Episode 2 Macro Zoom View (Glass Window Close-Up) ── */
+  .macro-view {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 16px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .macro-chassis {
+    width: 1040px;
+    background: linear-gradient(180deg, #222733 0%, #13161D 100%);
+    border: 2.5px solid #3D4559;
+    border-radius: 26px;
+    padding: 16px 26px 20px;
+    box-shadow: 0 22px 48px rgba(21,24,31,0.34);
+    position: relative;
+  }
+  .macro-top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: #B6BECE;
+  }
+  .macro-window {
+    background: #0A0C11;
+    border: 2.5px solid #49536A;
+    border-radius: 18px;
+    padding: 20px 28px;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 18px;
+    position: relative;
+    overflow: hidden;
+  }
+  .macro-window::after {
+    content: "";
+    position: absolute;
+    top: 0; left: 32px; width: 140px; height: 100%;
+    background: linear-gradient(115deg, rgba(255,255,255,0.08), transparent 65%);
+    pointer-events: none;
+  }
+  .macro-bulb-slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 9px;
+  }
+  .macro-bulb {
+    width: 72px; height: 72px;
+    border-radius: 50%;
+    background: #1D222E;
+    border: 3px solid #444D63;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    font-weight: 900;
+    color: #5C6478;
+    position: relative;
+  }
+  .macro-bulb-num {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #8E97AA;
+    letter-spacing: 0.06em;
+  }
+
+  .macro-bottom-grid {
+    width: 1040px;
+    display: grid;
+    grid-template-columns: 400px 1fr;
+    gap: 18px;
+    align-items: stretch;
+  }
+  .macro-quote-card {
+    background: #FFFFFF;
+    border: 2.5px solid var(--rose);
+    border-radius: 18px;
+    padding: 18px 20px;
+    box-shadow: 0 12px 26px rgba(21,24,31,0.12);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .macro-spotlight {
+    background: var(--chassis);
+    border: 2.5px solid var(--meadow);
+    border-radius: 18px;
+    padding: 18px 22px;
+    color: #F9F6EF;
+    box-shadow: 0 14px 32px rgba(21,24,31,0.24);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .macro-spot-kicker {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--meadow);
+    margin-bottom: 6px;
+  }
+  .macro-spot-title {
+    margin: 0 0 12px;
+    font-family: var(--font-display);
+    font-size: 26px;
+    line-height: 1.2;
+    font-weight: 700;
+  }
+  .macro-tally {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px 14px;
+  }
+  .macro-tally-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.6px;
+    font-weight: 600;
+    color: #E7EBF4;
+    opacity: 0.25;
+  }
+  .macro-tally-item.lit { opacity: 1; }
+
+  /* ── Episode 2 "Pick Your Own Colors Too" Showcase Overlay ── */
+  .colors-nod-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(249, 246, 239, 0.94);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 30;
+  }
+  .colors-nod-card {
+    width: 980px;
+    background: var(--chassis);
+    border: 2.5px solid #3B4357;
+    border-radius: 26px;
+    padding: 28px 34px;
+    color: #F9F6EF;
+    box-shadow: 0 24px 56px rgba(21,24,31,0.32);
+  }
+  .colors-nod-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+  }
+  .colors-nod-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 700;
+  }
+  .colors-nod-sub {
+    margin: 5px 0 0;
+    font-size: 15px;
+    color: #B8C0D0;
+  }
+  .palette-trio {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 18px;
+  }
+  .pal-sample {
+    background: #1E222E;
+    border: 1.5px solid #353D50;
+    border-radius: 16px;
+    padding: 15px 16px;
+  }
+  .pal-sample.featured {
+    border-color: var(--meadow);
+    box-shadow: 0 0 24px rgba(175,225,104,0.2);
+  }
+  .pal-sample-name {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .pal-dots {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .pal-chip {
+    height: 44px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 900;
+  }
+  .pal-bar {
+    height: 10px;
+    border-radius: 999px;
+  }
+
+  /* ── Episode 3 Interactive Override Popup & Open Fix Log Overlay ── */
+  .ep3-drawer-overlay {
+    position: absolute;
+    right: 14px;
+    bottom: 66px;
+    width: 430px;
+    background: #F9F6EF;
+    color: var(--ink);
+    border: 2.5px solid var(--rose);
+    border-radius: 16px;
+    padding: 14px 16px;
+    box-shadow: 0 18px 42px rgba(10, 12, 18, 0.55);
+    opacity: 0;
+    transform: translateY(14px);
+    z-index: 25;
+  }
+  .ep3-opt {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1.8px solid #D9D0C0;
+    background: #FFFFFF;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 7px;
+  }
+  .ep3-opt.picked {
+    border-color: var(--plum);
+    background: #F6EAF6;
+  }
+  .ep3-radio {
+    width: 16px; height: 16px; border-radius: 50%;
+    border: 2px solid #8890A0;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .ep3-opt.picked .ep3-radio {
+    border-color: var(--plum);
+    background: var(--plum);
+    box-shadow: inset 0 0 0 3px #FFFFFF;
+  }
+  .ep3-note-box {
+    background: #FFFFFF;
+    border: 1.5px solid #CCC3B2;
+    border-radius: 9px;
+    padding: 8px 10px;
+    font-size: 12.4px;
+    color: #2A303E;
+    margin-bottom: 10px;
+  }
+  .ep3-submit-btn {
+    background: var(--chassis);
+    color: #F9F6EF;
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+  }
+  .ep3-submit-btn.pressed {
+    background: var(--plum);
+    transform: scale(0.98);
+  }
+
+  /* Open Fix Log Overlay Panel (Ep 3, slides cleanly over bottom half of right console after fix!) */
+  .ep3-fixlog-panel {
+    position: absolute;
+    left: 14px; right: 14px; bottom: 14px;
+    background: #F9F6EF;
+    color: var(--ink);
+    border: 2px solid var(--meadow);
+    border-radius: 16px;
+    padding: 12px 14px;
+    box-shadow: 0 14px 36px rgba(10,12,18,0.45);
+    opacity: 0;
+    transform: translateY(20px);
+    z-index: 26;
+  }
+  .ep3-fl-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .ep3-fl-title {
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .ep3-fl-badge {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #F6EAF6;
+    color: #5D215C;
+  }
+  .ep3-rc {
+    background: #FFFFFF;
+    border: 1.5px solid #DFD8CA;
+    border-left: 5px solid var(--plum);
+    border-radius: 10px;
+    padding: 8px 10px;
+    margin-bottom: 7px;
+    font-size: 12px;
+  }
+  .ep3-rc.hero {
+    background: #F4FBE7;
+    border-color: var(--meadow);
+    border-left-color: var(--plum);
+  }
+
+  /* Animated Warm Studio Pointer Cursor (Ep 3) */
+  .studio-cursor {
+    position: absolute;
+    width: 34px; height: 34px;
+    z-index: 45;
+    pointer-events: none;
+    opacity: 0;
+  }
+  .cursor-ring {
+    position: absolute;
+    top: -8px; left: -8px;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    border: 3px solid var(--plum);
+    opacity: 0;
+    transform: scale(0.4);
+  }
+
+  /* ── Title Card & End Slate Overlays (extended slightly to cover outer studio box shadows cleanly) ── */
+  .slate-overlay {
+    position: absolute;
+    inset: -10px -18px -22px -18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg);
+    background-image:
+      radial-gradient(circle at 30% 20%, rgba(255,255,255,0.96), transparent 55%),
+      radial-gradient(var(--bg-dot) 1.3px, transparent 1.3px);
+    background-size: 100% 100%, 22px 22px;
+    z-index: 35;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .slate-box {
+    width: 900px;
+    background: var(--chassis);
+    color: #F9F6EF;
+    border: 2.5px solid #353D50;
+    border-radius: 28px;
+    padding: 36px 46px;
+    box-shadow: 0 24px 56px rgba(21,24,31,0.28);
+    text-align: center;
+  }
+  .slate-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--meadow);
+    margin-bottom: 14px;
+  }
+  .slate-title {
+    margin: 0 0 12px;
+    font-family: var(--font-display);
+    font-size: 46px;
+    line-height: 1.12;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .slate-sub {
+    margin: 0 auto 22px;
+    max-width: 680px;
+    font-size: 20px;
+    line-height: 1.4;
+    color: #C7CEDC;
+  }
+  .slate-band-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    background: #0E1016;
+    border: 1.5px solid #2D3343;
+    padding: 10px 18px;
+    border-radius: 999px;
+  }
+  .slate-band-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 999px;
+  }
+
+  /* ── Dedicated Safe Bottom Broadcast Caption Zone (y: 590..704) ── */
+  .caption-zone {
+    position: absolute;
+    left: 48px; right: 48px;
+    bottom: 18px;
+    height: 102px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+  }
+  .caption-pill {
+    max-width: 1140px;
+    background: rgba(21, 24, 31, 0.95);
+    color: #FAF7F0;
+    border: 1.5px solid #353D50;
+    border-left: 7px solid var(--meadow);
+    border-radius: 16px;
+    padding: 15px 26px;
+    font-family: var(--font-display);
+    font-size: 23px;
+    line-height: 1.32;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    text-align: center;
+    box-shadow: 0 12px 30px rgba(15,18,24,0.28);
+    opacity: 0;
+  }
+</style>
+</head>
+<body>
+<div class="frame" id="frame">
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+  <!-- Top Broadcast Bar -->
+  <header class="top-bar">
+    <div class="ep-pill">
+      <span class="ep-tag" id="topEpTag">EPISODE 01 OF 03</span>
+      <span id="topEpTitle">What Is This Little Scanner?</span>
+    </div>
+    <div class="fairness-badge">
+      <span class="fairness-dot"></span>
+      Checks this single card only · Never labels people or outlets
+    </div>
+  </header>
+
+  <!-- Main Stage (strictly above captions!) -->
+  <main class="stage-area">
+    <!-- Wide Studio View -->
+    <div class="wide-view" id="wideView">
+      <div class="left-studio">
+        <!-- Mini Cartridge Shelf -->
+        <div class="mini-rack" id="miniRack">
+          <div class="mini-cart" data-idx="0" style="--mc-col:#AFE168"><span class="mc-glyph">●</span> Quote &amp; Source</div>
+          <div class="mini-cart" data-idx="1" style="--mc-col:#A44CA3"><span class="mc-glyph">○</span> Recipe &amp; How-To</div>
+          <div class="mini-cart" data-idx="2" style="--mc-col:#B08E1E"><span class="mc-glyph">≡</span> Crowd vs. Wave</div>
+          <div class="mini-cart" data-idx="3" style="--mc-col:#FB88A3"><span class="mc-glyph">◆</span> Calm vs. Bait</div>
+        </div>
+
+        <div class="studio-canvas-wrap">
+          <!-- Back SVG: Wide Gantry + Belt + Rollers + Cable -->
+          <svg class="studio-svg" viewBox="0 0 728 442">
+            <defs>
+              <linearGradient id="vChassis" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#222733"/>
+                <stop offset="100%" stop-color="#13161D"/>
+              </linearGradient>
+              <linearGradient id="vBrass" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#F7DC94"/>
+                <stop offset="55%" stop-color="#D7AE5A"/>
+                <stop offset="100%" stop-color="#9A742E"/>
+              </linearGradient>
+              <linearGradient id="vRoller" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#DCE0E8"/>
+                <stop offset="50%" stop-color="#9BA3B3"/>
+                <stop offset="100%" stop-color="#5E6575"/>
+              </linearGradient>
+              <linearGradient id="vBeam" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#AFE168" stop-opacity="0.38" id="vBeamTop"/>
+                <stop offset="100%" stop-color="#AFE168" stop-opacity="0.0" id="vBeamBot"/>
+              </linearGradient>
+              <filter id="vShadow" x="-15%" y="-15%" width="130%" height="145%">
+                <feDropShadow dx="0" dy="9" stdDeviation="8" flood-color="#11131A" flood-opacity="0.28"/>
+              </filter>
+            </defs>
+
+            <line x1="20" y1="406" x2="708" y2="406" stroke="#D9D1C3" stroke-width="2"/>
+            <ellipse cx="364" cy="409" rx="315" ry="11" fill="#15181F" opacity="0.08"/>
+
+            <!-- Braided Cable to Right Diagnostic Screen -->
+            <path id="vCable" d="M 568 164 C 618 164, 636 184, 672 184 C 698 184, 712 162, 728 162"
+                  fill="none" stroke="#15181F" stroke-width="7.5" stroke-linecap="round"/>
+            <path d="M 568 164 C 618 164, 636 184, 672 184 C 698 184, 712 162, 728 162"
+                  fill="none" stroke="#474F61" stroke-width="2.5" stroke-dasharray="6 6" stroke-linecap="round"/>
+            <circle id="vCablePulse" cx="568" cy="164" r="8" fill="#AFE168" opacity="0"/>
+
+            <!-- Wide Gantry Arch Frame (zero overlap with cards!) -->
+            <path d="M 228 148 L 178 148 C 164 148, 158 156, 158 170 L 158 394" fill="none" stroke="#15181F" stroke-width="20" stroke-linecap="round"/>
+            <path d="M 500 148 L 550 148 C 564 148, 570 156, 570 170 L 570 394" fill="none" stroke="#15181F" stroke-width="20" stroke-linecap="round"/>
+            <path d="M 228 148 L 178 148 C 164 148, 158 156, 158 170 L 158 394" fill="none" stroke="#2D3342" stroke-width="10" stroke-linecap="round"/>
+            <path d="M 500 148 L 550 148 C 564 148, 570 156, 570 170 L 570 394" fill="none" stroke="#2D3342" stroke-width="10" stroke-linecap="round"/>
+            <circle cx="158" cy="176" r="3.5" fill="#DFB968"/>
+            <circle cx="570" cy="176" r="3.5" fill="#DFB968"/>
+            <rect x="144" y="390" width="28" height="14" rx="4" fill="#0B0D12"/>
+            <rect x="556" y="390" width="28" height="14" rx="4" fill="#0B0D12"/>
+
+            <!-- Conveyor Belt Body -->
+            <rect x="74" y="392" width="24" height="14" rx="5" fill="#15181F"/>
+            <rect x="630" y="392" width="24" height="14" rx="5" fill="#15181F"/>
+            <rect x="28" y="354" width="672" height="44" rx="22" fill="#15181F" stroke="#0B0D12" stroke-width="2"/>
+            <rect x="46" y="360" width="636" height="32" rx="16" fill="#252A36"/>
+
+            <g id="vBeltCleats" clip-path="url(#vBeltClip)"></g>
+            <clipPath id="vBeltClip"><rect x="50" y="360" width="628" height="32" rx="14"/></clipPath>
+
+            <rect x="70" y="349" width="588" height="7" rx="3.5" fill="#BDC4D1" stroke="#767E90" stroke-width="1"/>
+
+            <!-- Rollers -->
+            <g id="vRollerL" transform="translate(50, 376)">
+              <circle r="17" fill="url(#vRoller)" stroke="#15181F" stroke-width="2"/>
+              <circle r="6" fill="#15181F"/>
+              <line x1="-12" y1="0" x2="12" y2="0" stroke="#F9F6EF" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+              <line x1="0" y1="-12" x2="0" y2="12" stroke="#F9F6EF" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+            </g>
+            <g id="vRollerR" transform="translate(678, 376)">
+              <circle r="17" fill="url(#vRoller)" stroke="#15181F" stroke-width="2"/>
+              <circle r="6" fill="#15181F"/>
+              <line x1="-12" y1="0" x2="12" y2="0" stroke="#F9F6EF" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+              <line x1="0" y1="-12" x2="0" y2="12" stroke="#F9F6EF" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+            </g>
+            <circle cx="212" cy="376" r="8" fill="#434B5D" stroke="#15181F" stroke-width="1.5"/>
+            <circle cx="364" cy="376" r="8" fill="#434B5D" stroke="#15181F" stroke-width="1.5"/>
+            <circle cx="516" cy="376" r="8" fill="#434B5D" stroke="#15181F" stroke-width="1.5"/>
+
+            <!-- Soft Scanning Beam -->
+            <polygon id="vScanBeam" points="270,184 458,184 488,349 240,349" fill="url(#vBeam)" opacity="0.25"/>
+          </svg>
+
+          <!-- Moving Card -->
+          <div class="vid-card" id="vidCard" style="opacity:0">
+            <div class="vid-card-top">
+              <span class="vid-card-handle">
+                <span class="vid-avatar" id="vcAvatar">TB</span>
+                <span id="vcHandle">@town_bulletin · 9:14 AM</span>
+              </span>
+              <span class="vid-stamp" id="vcStamp">○ Scanning…</span>
+            </div>
+            <p class="vid-card-body" id="vcBody"></p>
+            <div class="vid-card-meta">
+              <span id="vcSource"></span>
+              <span>This card only</span>
+            </div>
+          </div>
+
+          <!-- Front SVG: PKE-01 Head + Cartridge + Brass Antennas + 5 Check-Lamps -->
+          <svg class="studio-svg" viewBox="0 0 728 442">
+            <!-- Base Belt Clamps -->
+            <rect x="147" y="350" width="22" height="50" rx="6" fill="url(#vChassis)" stroke="#383F50" stroke-width="1.4"/>
+            <rect x="559" y="350" width="22" height="50" rx="6" fill="url(#vChassis)" stroke="#383F50" stroke-width="1.4"/>
+            <circle cx="158" cy="375" r="3" fill="#DFB968"/>
+            <circle cx="570" cy="375" r="3" fill="#DFB968"/>
+
+            <!-- Plugged Cartridge -->
+            <g id="vCart" transform="translate(364, 74)">
+              <rect id="vCartRect" x="-68" y="-28" width="136" height="39" rx="9" fill="#AFE168" stroke="#15181F" stroke-width="2"/>
+              <line x1="-42" y1="-18" x2="42" y2="-18" stroke="rgba(21,24,31,0.28)" stroke-width="2.6" stroke-linecap="round"/>
+              <text id="vCartText" x="0" y="-2" text-anchor="middle" fill="#15181F" font-family="Noto Sans, sans-serif" font-size="10.4" font-weight="800">● QUOTE &amp; SOURCE</text>
+            </g>
+
+            <!-- Left Antenna Wing -->
+            <g id="vWingL" transform="translate(276, 82) rotate(-26)">
+              <circle cx="0" cy="0" r="10.5" fill="url(#vBrass)" stroke="#15181F" stroke-width="1.8"/>
+              <rect x="-4" y="-56" width="8" height="54" rx="4" fill="url(#vBrass)" stroke="#15181F" stroke-width="1.5"/>
+              <rect x="-12" y="-52" width="24" height="10" rx="5" fill="#F9F6EF" stroke="#15181F" stroke-width="1.5"/>
+              <circle id="vTipHaloL" cx="0" cy="-59" r="13" fill="#AFE168" opacity="0.38"/>
+              <circle id="vTipLedL" cx="0" cy="-59" r="7" fill="#AFE168" stroke="#15181F" stroke-width="1.6"/>
+            </g>
+
+            <!-- Right Antenna Wing -->
+            <g id="vWingR" transform="translate(452, 82) rotate(26)">
+              <circle cx="0" cy="0" r="10.5" fill="url(#vBrass)" stroke="#15181F" stroke-width="1.8"/>
+              <rect x="-4" y="-56" width="8" height="54" rx="4" fill="url(#vBrass)" stroke="#15181F" stroke-width="1.5"/>
+              <rect x="-12" y="-52" width="24" height="10" rx="5" fill="#F9F6EF" stroke="#15181F" stroke-width="1.5"/>
+              <circle id="vTipHaloR" cx="0" cy="-59" r="13" fill="#AFE168" opacity="0.38"/>
+              <circle id="vTipLedR" cx="0" cy="-59" r="7" fill="#AFE168" stroke="#15181F" stroke-width="1.6"/>
+            </g>
+
+            <!-- Main PKE-01 Head Chassis -->
+            <g filter="url(#vShadow)">
+              <rect x="218" y="76" width="292" height="114" rx="24" fill="url(#vChassis)" stroke="#383F50" stroke-width="2"/>
+              <rect x="226" y="83" width="276" height="100" rx="18" fill="none" stroke="rgba(249,246,239,0.12)" stroke-width="1.2"/>
+              <rect x="292" y="73" width="144" height="11" rx="5.5" fill="#0B0D12" stroke="#383F50" stroke-width="1"/>
+              <circle cx="233" cy="91" r="3.2" fill="#DFB968"/>
+              <circle cx="495" cy="91" r="3.2" fill="#DFB968"/>
+              <circle cx="233" cy="175" r="3.2" fill="#DFB968"/>
+              <circle cx="495" cy="175" r="3.2" fill="#DFB968"/>
+            </g>
+
+            <text x="250" y="109" fill="#AFE168" font-family="DejaVu Sans Mono, monospace" font-size="10" font-weight="700" letter-spacing="1.2">PKE-01</text>
+            <text x="478" y="109" text-anchor="end" fill="#B6BECE" font-family="DejaVu Sans Mono, monospace" font-size="9" font-weight="700" letter-spacing="0.6">THIS CARD ONLY</text>
+
+            <!-- Glass Peek Window -->
+            <rect x="248" y="118" width="232" height="50" rx="12" fill="#0B0D12" stroke="#454E63" stroke-width="1.8"/>
+            <path d="M 260 120 L 314 120 L 290 166 L 254 166 Z" fill="#FFFFFF" opacity="0.06"/>
+
+            <g id="vLamps">
+              <g transform="translate(282, 143)"><circle r="17" fill="#AFE168" opacity="0" class="vl-halo"/><circle r="10.5" fill="#202531" stroke="#4A5366" stroke-width="1.5" class="vl-bulb"/><text y="3.8" text-anchor="middle" fill="#6F7788" font-family="Noto Sans, sans-serif" font-size="10.5" font-weight="900" class="vl-gl">○</text></g>
+              <g transform="translate(323, 143)"><circle r="17" fill="#AFE168" opacity="0" class="vl-halo"/><circle r="10.5" fill="#202531" stroke="#4A5366" stroke-width="1.5" class="vl-bulb"/><text y="3.8" text-anchor="middle" fill="#6F7788" font-family="Noto Sans, sans-serif" font-size="10.5" font-weight="900" class="vl-gl">○</text></g>
+              <g transform="translate(364, 143)"><circle r="17" fill="#AFE168" opacity="0" class="vl-halo"/><circle r="10.5" fill="#202531" stroke="#4A5366" stroke-width="1.5" class="vl-bulb"/><text y="3.8" text-anchor="middle" fill="#6F7788" font-family="Noto Sans, sans-serif" font-size="10.5" font-weight="900" class="vl-gl">○</text></g>
+              <g transform="translate(405, 143)"><circle r="17" fill="#AFE168" opacity="0" class="vl-halo"/><circle r="10.5" fill="#202531" stroke="#4A5366" stroke-width="1.5" class="vl-bulb"/><text y="3.8" text-anchor="middle" fill="#6F7788" font-family="Noto Sans, sans-serif" font-size="10.5" font-weight="900" class="vl-gl">○</text></g>
+              <g transform="translate(446, 143)"><circle r="17" fill="#AFE168" opacity="0" class="vl-halo"/><circle r="10.5" fill="#202531" stroke="#4A5366" stroke-width="1.5" class="vl-bulb"/><text y="3.8" text-anchor="middle" fill="#6F7788" font-family="Noto Sans, sans-serif" font-size="10.5" font-weight="900" class="vl-gl">○</text></g>
+            </g>
+          </svg>
+
+          <div class="vid-peek-pill" id="vidPeekPill">Glass window: ready for next card…</div>
+          <div class="stage-callout-tag" id="stageCalloutTag"></div>
+        </div>
+      </div>
+
+      <!-- Right Diagnostic Console -->
+      <div class="right-console" id="rightConsole">
+        <div class="bezel-head">
+          <span>DIAGNOSTIC DISPLAY · LIGHT CURVE</span>
+          <span id="vLinkLabel">LINKED TO ARCH</span>
+        </div>
+
+        <div class="vid-curve-box">
+          <div class="vid-curve-top">
+            <span>Where this single card lands</span>
+            <span id="vCurveReadout" style="font-family:var(--font-mono);color:#AFE168">SCANNING</span>
+          </div>
+          <div class="vid-curve-track-wrap">
+            <div class="vid-curve-track"></div>
+            <div class="vid-curve-needle" id="vCurveNeedle"></div>
+          </div>
+          <div class="vid-curve-labels">
+            <span><b style="color:#C77BC6">○</b> Quiet</span>
+            <span><b style="color:#FB88A3">◆</b> 2nd Look</span>
+            <span><b style="color:#D6B23A">≡</b> Wave Spike</span>
+            <span><b style="color:#AFE168">●</b> Clear Match</span>
+          </div>
+        </div>
+
+        <div class="vid-screen" id="vScreen">
+          <div class="vid-screen-banner" id="vScreenBanner">
+            <div class="vid-banner-row">
+              <span class="vid-banner-kicker">
+                <span class="vid-banner-glyph" id="vScreenGlyph">○</span>
+                <span id="vScreenKicker">Scanning…</span>
+              </span>
+              <span class="vid-banner-pill" id="vScreenBadge">This card only</span>
+            </div>
+            <h2 class="vid-screen-headline" id="vScreenHeadline">Rolling card under the arch…</h2>
+          </div>
+
+          <div class="vid-screen-body">
+            <div class="vid-chips" id="vChips"></div>
+            <div class="vid-lights-box">
+              <div class="vid-lights-head">
+                <span>Inside the glass window (5 check-lights)</span>
+                <span id="vLightsProg">0 / 5</span>
+              </div>
+              <ul class="vid-lights-ul" id="vLightsUl"></ul>
+            </div>
+            <div class="vid-screen-foot">
+              <span>Just what the lights saw — your call.</span>
+              <span id="vFootRef"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tactile Wrong? Tell Us Button -->
+        <div class="vid-wrong-btn" id="vWrongBtn">
+          <span class="vid-wrong-dot"></span>
+          Think it got this wrong? Tell us!
+        </div>
+
+        <!-- Ep 3 Inline Override Drawer Overlay -->
+        <div class="ep3-drawer-overlay" id="ep3Drawer">
+          <div style="font-family:var(--font-display);font-size:14.5px;font-weight:700;margin-bottom:3px">What did this card actually look like to you?</div>
+          <div style="font-size:11.6px;color:#555D6D;margin-bottom:10px">Flips your screen immediately &amp; drops an open receipt in the Fix Log.</div>
+          <div class="ep3-opt" id="ep3Opt1"><span class="ep3-radio"></span> ○ Fan inside joke — real crowd</div>
+          <div class="ep3-opt" id="ep3Opt2"><span class="ep3-radio"></span> ≡ Same phrase posted in a quick burst</div>
+          <div class="ep3-note-box" id="ep3NoteBox">Concertgoers chanting the band's famous running gag!</div>
+          <div class="ep3-submit-btn" id="ep3SubmitBtn">Flip Screen &amp; Log Fix Openly</div>
+        </div>
+
+        <!-- Ep 3 Open Fix Log Panel -->
+        <div class="ep3-fixlog-panel" id="ep3FixLog">
+          <div class="ep3-fl-head">
+            <span class="ep3-fl-title">Open Fix Log · Public Receipts</span>
+            <span class="ep3-fl-badge">3 open receipts</span>
+          </div>
+          <div class="ep3-rc hero">
+            <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:10.5px;color:#535B6B;margin-bottom:2px">
+              <b>FIX #042 · JUST NOW · OPEN</b><span>Crowd vs. Copy-Paste</span>
+            </div>
+            <div style="font-weight:700;margin-bottom:2px">Local Band Thread → ○ Fan inside joke — real crowd</div>
+            <div style="color:#4D5566">Concertgoers chanting the band's famous running gag — never labels people.</div>
+          </div>
+          <div class="ep3-rc" style="border-left-color:#AFE168;margin-bottom:0">
+            <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:10.5px;color:#535B6B;margin-bottom:2px">
+              <b>FIX #041 · TODAY · OPEN</b><span>Recipe &amp; How-To</span>
+            </div>
+            <div style="font-weight:700">Slow-cooker chili → ● Clear steps &amp; real timings</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Episode 2 Macro Glass Window Zoom View -->
+    <div class="macro-view" id="macroView">
+      <div class="macro-chassis">
+        <div class="macro-top-row">
+          <span style="color:#AFE168">PKE-01 · INSIDE THE GLASS PEEK WINDOW</span>
+          <span>● QUOTE &amp; SOURCE · THIS CARD ONLY</span>
+        </div>
+        <div class="macro-window" id="macroWindow">
+          <div class="macro-bulb-slot" data-i="0"><div class="macro-bulb">○</div><div class="macro-bulb-num">LIGHT 1</div></div>
+          <div class="macro-bulb-slot" data-i="1"><div class="macro-bulb">○</div><div class="macro-bulb-num">LIGHT 2</div></div>
+          <div class="macro-bulb-slot" data-i="2"><div class="macro-bulb">○</div><div class="macro-bulb-num">LIGHT 3</div></div>
+          <div class="macro-bulb-slot" data-i="3"><div class="macro-bulb">○</div><div class="macro-bulb-num">LIGHT 4</div></div>
+          <div class="macro-bulb-slot" data-i="4"><div class="macro-bulb">○</div><div class="macro-bulb-num">LIGHT 5</div></div>
+        </div>
+      </div>
+
+      <div class="macro-bottom-grid">
+        <div class="macro-quote-card">
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+              <span style="display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:13px;color:#383E4D">
+                <span class="vid-avatar">TB</span> @town_bulletin · 11:02 AM
+              </span>
+              <span style="background:#FFECF1;color:#15181F;font-size:11px;font-weight:800;padding:3px 10px;border-radius:999px;border:1.5px solid #FB88A3">Card under window</span>
+            </div>
+            <p style="margin:0 0 12px;font-family:var(--font-display);font-size:18.5px;line-height:1.38;font-weight:700;color:#15181F">
+              “The head baker says sourdough is ‘basically ruined’ at home.”
+            </p>
+          </div>
+          <div style="border-top:1.5px dashed #DFD8CA;padding-top:9px;display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#555D6D">
+            <span>Linked: Bakery Q&amp;A (4:22)</span>
+            <span>Checked card-by-card</span>
+          </div>
+        </div>
+
+        <div class="macro-spotlight" id="macroSpotlight">
+          <div>
+            <div class="macro-spot-kicker" id="macroSpotKicker">LIGHT 1 OF 5 · CHECKING NOW</div>
+            <h3 class="macro-spot-title" id="macroSpotTitle">Link opens the real bakery video</h3>
+          </div>
+          <div class="macro-tally" id="macroTally"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Episode 2 "Pick Your Own Colors Too" Visual Nod -->
+    <div class="colors-nod-overlay" id="colorsNodOverlay">
+      <div class="colors-nod-card">
+        <div class="colors-nod-head">
+          <div>
+            <h2 class="colors-nod-title">Pick Your Own Scanner Colors Too</h2>
+            <p class="colors-nod-sub">Point at your favorite color or drop any photo (dog, coffee mug, sunset) — nothing forced on you.</p>
+          </div>
+          <span style="background:#AFE168;color:#15181F;font-family:var(--font-mono);font-size:12px;font-weight:800;padding:6px 12px;border-radius:999px">my_kaleidoscope.html</span>
+        </div>
+        <div class="palette-trio">
+          <div class="pal-sample featured">
+            <div class="pal-sample-name"><span>Default Studio Lights</span><span style="font-size:11px;color:#AFE168">ACTIVE</span></div>
+            <div class="pal-dots">
+              <div class="pal-chip" style="background:#A44CA3;color:#FFF">○</div>
+              <div class="pal-chip" style="background:#FB88A3;color:#15181F">◆</div>
+              <div class="pal-chip" style="background:#B08E1E;color:#15181F">≡</div>
+              <div class="pal-chip" style="background:#AFE168;color:#15181F">●</div>
+            </div>
+            <div class="pal-bar" style="background:linear-gradient(90deg,#A44CA3,#FB88A3,#B08E1E,#AFE168)"></div>
+          </div>
+          <div class="pal-sample">
+            <div class="pal-sample-name"><span>From a Sunset Photo</span><span style="font-size:11px;color:#A5ADBE">CUSTOM</span></div>
+            <div class="pal-dots">
+              <div class="pal-chip" style="background:#785AD4;color:#FFF">○</div>
+              <div class="pal-chip" style="background:#FB80CA;color:#15181F">◆</div>
+              <div class="pal-chip" style="background:#EA6231;color:#15181F">≡</div>
+              <div class="pal-chip" style="background:#F3CA2C;color:#15181F">●</div>
+            </div>
+            <div class="pal-bar" style="background:linear-gradient(90deg,#785AD4,#FB80CA,#EA6231,#F3CA2C)"></div>
+          </div>
+          <div class="pal-sample">
+            <div class="pal-sample-name"><span>From a Mossy Mug Photo</span><span style="font-size:11px;color:#A5ADBE">CUSTOM</span></div>
+            <div class="pal-dots">
+              <div class="pal-chip" style="background:#3C7A9E;color:#FFF">○</div>
+              <div class="pal-chip" style="background:#9CC96A;color:#15181F">◆</div>
+              <div class="pal-chip" style="background:#E2A93B;color:#15181F">≡</div>
+              <div class="pal-chip" style="background:#F2D57E;color:#15181F">●</div>
+            </div>
+            <div class="pal-bar" style="background:linear-gradient(90deg,#3C7A9E,#9CC96A,#E2A93B,#F2D57E)"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Animated Warm Studio Pointer Cursor (Ep 3) -->
+    <div class="studio-cursor" id="studioCursor">
+      <div class="cursor-ring" id="cursorRing"></div>
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+        <path d="M5 3L25 14L16 17L13 26L5 3Z" fill="#FAF7F0" stroke="#15181F" stroke-width="2.5" stroke-linejoin="round"/>
+      </svg>
+    </div>
+
+    <!-- Title Card & End Slate Overlay -->
+    <div class="slate-overlay" id="slateOverlay">
+      <div class="slate-box">
+        <div class="slate-kicker" id="slateKicker">EPISODE 01 OF 03 · PKE-01 POCKET SCANNER</div>
+        <h1 class="slate-title" id="slateTitle">What Is This Little Scanner?</h1>
+        <p class="slate-sub" id="slateSub">Pick any category. See a clear color at a glance.</p>
+        <div class="slate-band-row" id="slateBandRow">
+          <span class="slate-band-pill" style="background:#A44CA3;color:#FFFFFF">○ Quiet / Real</span>
+          <span class="slate-band-pill" style="background:#FB88A3;color:#15181F">◆ Second Look</span>
+          <span class="slate-band-pill" style="background:#B08E1E;color:#15181F">≡ Wave Spike</span>
+          <span class="slate-band-pill" style="background:#AFE168;color:#15181F">● Clear Match</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Dedicated Bottom Story Caption Safe Zone (y: 590..704) -->
+  <div class="caption-zone">
+    <div class="caption-pill" id="captionPill"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const BANDS = {
+    standby: { hex: "#8991A3", fg: "#15181F", glow: "rgba(137,145,163,0.22)", glyph: "○", label: "Scanning",    pos: 10 },
+    plum:    { hex: "#A44CA3", fg: "#FFFFFF", glow: "rgba(164,76,163,0.48)",  glyph: "○", label: "Quiet / Real", pos: 9  },
+    rose:    { hex: "#FB88A3", fg: "#15181F", glow: "rgba(251,136,163,0.48)", glyph: "◆", label: "Second Look",  pos: 36 },
+    ochre:   { hex: "#B08E1E", fg: "#15181F", glow: "rgba(176,142,30,0.48)",  glyph: "≡", label: "Wave Spike",   pos: 67 },
+    meadow:  { hex: "#AFE168", fg: "#15181F", glow: "rgba(175,225,104,0.50)", glyph: "●", label: "Clear Match",  pos: 92 }
+  };
+
+  // Build belt cleats once
+  const cleatGroup = document.getElementById("vBeltCleats");
+  const cleatRects = [];
+  for (let i = 0; i < 24; i++) {
+    const r = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    r.setAttribute("y", "363");
+    r.setAttribute("width", "10");
+    r.setAttribute("height", "26");
+    r.setAttribute("rx", "4");
+    r.setAttribute("fill", "#3D4456");
+    cleatGroup.appendChild(r);
+    cleatRects.push(r);
+  }
+
+  const lampNodes = Array.from(document.querySelectorAll("#vLamps > g"));
+  const miniCartNodes = Array.from(document.querySelectorAll("#miniRack .mini-cart"));
+  const macroSlots = Array.from(document.querySelectorAll("#macroWindow .macro-bulb-slot"));
+
+  function clamp01(x) { return Math.max(0, Math.min(1, x)); }
+  function smoothstep(a, b, x) { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); }
+  function easeOutCubic(x) { const c = clamp01(x); return 1 - Math.pow(1 - c, 3); }
+  function easeInCubic(x) { const c = clamp01(x); return c * c * c; }
+  function lerp(a, b, t) { return a + (b - a) * clamp01(t); }
+
+  let SPEC = null;
+  window.loadSpec = (specObj) => { SPEC = specObj; };
+
+  function setBeltMotion(distPx) {
+    const off = ((distPx % 28) + 28) % 28;
+    cleatRects.forEach((r, i) => r.setAttribute("x", String(38 + i * 28 + off)));
+    const deg = (distPx * 1.75) % 360;
+    document.getElementById("vRollerL").setAttribute("transform", `translate(50, 376) rotate(${deg})`);
+    document.getElementById("vRollerR").setAttribute("transform", `translate(678, 376) rotate(${deg})`);
+  }
+
+  function setCartridge(cart, snapProgress) {
+    miniCartNodes.forEach((n, i) => n.classList.toggle("active", i === cart.idx));
+    document.getElementById("vCartRect").setAttribute("fill", cart.color);
+    const txt = document.getElementById("vCartText");
+    txt.textContent = cart.short;
+    txt.setAttribute("fill", cart.fg);
+    const lift = snapProgress < 1 ? Math.sin((1 - snapProgress) * Math.PI * 0.5) * 24 : 0;
+    document.getElementById("vCart").setAttribute("transform", `translate(364, ${74 - lift})`);
+  }
+
+  function setAntennas(angleDeg, tipHex) {
+    document.getElementById("vWingL").setAttribute("transform", `translate(276, 82) rotate(${-angleDeg})`);
+    document.getElementById("vWingR").setAttribute("transform", `translate(452, 82) rotate(${angleDeg})`);
+    document.getElementById("vTipLedL").setAttribute("fill", tipHex);
+    document.getElementById("vTipLedR").setAttribute("fill", tipHex);
+    document.getElementById("vTipHaloL").setAttribute("fill", tipHex);
+    document.getElementById("vTipHaloR").setAttribute("fill", tipHex);
+  }
+
+  function setBeam(op, hex) {
+    document.getElementById("vScanBeam").setAttribute("opacity", String(op));
+    document.getElementById("vBeamTop").setAttribute("stop-color", hex);
+    document.getElementById("vBeamBot").setAttribute("stop-color", hex);
+  }
+
+  function setCablePulse(p, hex) {
+    const el = document.getElementById("vCablePulse");
+    if (p === null) { el.setAttribute("opacity", "0"); return; }
+    const path = document.getElementById("vCable");
+    const pt = path.getPointAtLength(path.getTotalLength() * clamp01(p));
+    el.setAttribute("cx", String(pt.x));
+    el.setAttribute("cy", String(pt.y));
+    el.setAttribute("fill", hex);
+    el.setAttribute("opacity", "0.98");
+  }
+
+  function setWindowLamps(lights, litCount) {
+    lampNodes.forEach((g, idx) => {
+      const bulb = g.querySelector(".vl-bulb");
+      const halo = g.querySelector(".vl-halo");
+      const gl = g.querySelector(".vl-gl");
+      if (idx < litCount && lights[idx]) {
+        const b = BANDS[lights[idx].kind] || BANDS.meadow;
+        bulb.setAttribute("fill", b.hex);
+        halo.setAttribute("fill", b.hex);
+        halo.setAttribute("opacity", "0.58");
+        gl.textContent = b.glyph;
+        gl.setAttribute("fill", b.fg);
+      } else {
+        bulb.setAttribute("fill", "#202531");
+        halo.setAttribute("opacity", "0");
+        gl.textContent = "○";
+        gl.setAttribute("fill", "#6F7788");
+      }
+    });
+  }
+
+  function renderDiagnosticScreen(opts) {
+    const b = BANDS[opts.band] || BANDS.standby;
+    const scr = document.getElementById("vScreen");
+    scr.style.borderColor = b.hex;
+    scr.style.boxShadow = `0 0 28px ${b.glow}`;
+    const ban = document.getElementById("vScreenBanner");
+    ban.style.background = b.hex;
+    ban.style.color = b.fg;
+
+    document.getElementById("vScreenGlyph").textContent = b.glyph;
+    document.getElementById("vScreenKicker").textContent = opts.kicker;
+    document.getElementById("vScreenBadge").textContent = opts.badge || "This card only";
+    document.getElementById("vScreenHeadline").textContent = opts.headline;
+
+    const needle = document.getElementById("vCurveNeedle");
+    needle.style.left = `${opts.needlePos}%`;
+    needle.style.borderColor = b.hex;
+    needle.style.boxShadow = `0 0 16px ${b.hex}`;
+    const cr = document.getElementById("vCurveReadout");
+    cr.textContent = `${b.glyph} ${b.label.toUpperCase()}`;
+    cr.style.color = b.hex;
+
+    const chipsEl = document.getElementById("vChips");
+    chipsEl.innerHTML = (opts.chips || []).map(c => `<span class="vid-chip">${c}</span>`).join("");
+
+    document.getElementById("vLightsProg").textContent = `${opts.litCount} / 5`;
+    const ul = document.getElementById("vLightsUl");
+    ul.innerHTML = (opts.lights || []).map((l, idx) => {
+      const lb = BANDS[l.kind] || BANDS.meadow;
+      const isLit = idx < opts.litCount;
+      const style = isLit ? `background:${lb.hex};color:${lb.fg};box-shadow:0 0 9px ${lb.glow}` : "";
+      return `<li class="vid-light-li ${isLit ? "lit" : ""}"><span class="vid-lg" style="${style}">${lb.glyph}</span><span>${l.text}</span></li>`;
+    }).join("");
+
+    document.getElementById("vFootRef").textContent = opts.handle || "";
+  }
+
+  function renderCard(card, xPx, resultReady, overrideBand = null) {
+    const el = document.getElementById("vidCard");
+    if (!card) { el.style.opacity = "0"; return; }
+    el.style.opacity = "1";
+    el.style.left = `${xPx}px`;
+    const bKey = overrideBand || card.band;
+    const b = BANDS[bKey] || BANDS.standby;
+
+    document.getElementById("vcAvatar").textContent = card.avatar;
+    document.getElementById("vcHandle").textContent = `${card.handle} · ${card.time}`;
+    document.getElementById("vcBody").textContent = card.text;
+    document.getElementById("vcSource").textContent = card.source;
+
+    const stamp = document.getElementById("vcStamp");
+    if (resultReady) {
+      el.style.borderColor = b.hex;
+      el.style.boxShadow = `0 12px 28px rgba(21,24,31,0.18), 0 0 0 3px ${b.glow}`;
+      stamp.textContent = overrideBand ? `${b.glyph} Updated by you` : `${b.glyph} ${b.label}`;
+      stamp.style.background = b.hex;
+      stamp.style.color = b.fg;
+    } else {
+      el.style.borderColor = "#DFB968";
+      el.style.boxShadow = "0 10px 22px rgba(21,24,31,0.15)";
+      stamp.textContent = "○ Scanning…";
+      stamp.style.background = "#ECEFF4";
+      stamp.style.color = "#2A303E";
+    }
+  }
+
+  function renderCaption(ep, t) {
+    const pill = document.getElementById("captionPill");
+    const active = ep.captions.find(c => t >= c.start && t <= c.end);
+    if (!active) { pill.style.opacity = "0"; return; }
+    const fadeIn = smoothstep(active.start, active.start + 0.22, t);
+    const fadeOut = 1 - smoothstep(active.end - 0.22, active.end, t);
+    pill.style.opacity = String(Math.min(fadeIn, fadeOut));
+    pill.style.borderLeftColor = active.accent || "#AFE168";
+    pill.textContent = active.text;
+  }
+
+  function renderSlate(ep, t) {
+    const el = document.getElementById("slateOverlay");
+    const kick = document.getElementById("slateKicker");
+    const title = document.getElementById("slateTitle");
+    const sub = document.getElementById("slateSub");
+    const row = document.getElementById("slateBandRow");
+
+    // Intro slate: 0.0 -> 4.6s (dissolve out 3.8..4.6s)
+    if (t < 4.7) {
+      el.style.opacity = String(1 - smoothstep(3.8, 4.65, t));
+      kick.textContent = `${ep.epTag} · PKE-01 POCKET SCANNER`;
+      title.textContent = ep.title;
+      sub.textContent = ep.subtitle;
+      row.innerHTML = `
+        <span class="slate-band-pill" style="background:#A44CA3;color:#FFFFFF">○ Quiet / Real</span>
+        <span class="slate-band-pill" style="background:#FB88A3;color:#15181F">◆ Second Look</span>
+        <span class="slate-band-pill" style="background:#B08E1E;color:#15181F">≡ Wave Spike</span>
+        <span class="slate-band-pill" style="background:#AFE168;color:#15181F">● Clear Match</span>
+      `;
+      return;
+    }
+
+    // Outro slate: last 5.4s
+    const endStart = ep.duration - 5.4;
+    if (t >= endStart) {
+      el.style.opacity = String(smoothstep(endStart, endStart + 0.65, t));
+      kick.textContent = ep.id === "ep03" ? "OPEN CHECK-LIGHTS · TRY IT YOURSELF" : "KEEP WATCHING · NEXT EPISODE";
+      title.textContent = ep.nextTitle;
+      sub.textContent = ep.id === "ep03"
+        ? "Open index.html for the live interactive conveyor, or my_kaleidoscope.html to pick your own colors."
+        : "Every episode is under 90 seconds — plain English, open lights, zero preaching.";
+      row.innerHTML = `
+        <span class="slate-band-pill" style="background:#AFE168;color:#15181F">● Open lights</span>
+        <span class="slate-band-pill" style="background:#A44CA3;color:#FFFFFF">○ Any category</span>
+        <span class="slate-band-pill" style="background:#FB88A3;color:#15181F">◆ This card only</span>
+        <span class="slate-band-pill" style="background:#B08E1E;color:#15181F">≡ Honest fix log</span>
+      `;
+      return;
+    }
+    el.style.opacity = "0";
+  }
+
+  // ── EPISODE 1 RENDERER ──
+  function renderEp01(ep, t) {
+    document.getElementById("wideView").style.opacity = "1";
+    document.getElementById("wideView").style.transform = "scale(1)";
+    document.getElementById("macroView").style.opacity = "0";
+    document.getElementById("colorsNodOverlay").style.opacity = "0";
+    document.getElementById("ep3Drawer").style.opacity = "0";
+    document.getElementById("ep3FixLog").style.opacity = "0";
+    document.getElementById("studioCursor").style.opacity = "0";
+    document.getElementById("vWrongBtn").style.display = "none";
+
+    // Compute cumulative belt distance cleanly from beltRanges
+    let beltDist = 0;
+    for (const [s, e] of ep.audio.beltRanges) {
+      if (t > s) beltDist += (Math.min(t, e) - s) * 145;
+    }
+    setBeltMotion(beltDist);
+
+    const callout = document.getElementById("stageCalloutTag");
+    callout.style.opacity = "0";
+
+    // Before first segment (4.6s..15.8s): cozy studio introduction, cartridge ready
+    const seg = ep.segments.find(s => t >= s.start && t < s.end);
+    if (!seg) {
+      const idleCart = t < 15.8
+        ? { name: "Quote & Source", short: "● QUOTE & SOURCE", color: "#AFE168", fg: "#15181F", idx: 0 }
+        : { name: "Calm vs. Ragebait", short: "◆ CALM VS. BAIT", color: "#FB88A3", fg: "#15181F", idx: 3 };
+      setCartridge(idleCart, 1);
+      setAntennas(24 + Math.sin(t * 2.5) * 4, idleCart.color);
+      setBeam(0.18, idleCart.color);
+      setCablePulse(null);
+      setWindowLamps([], 0);
+      renderCard(null, -200, false);
+      document.getElementById("vidPeekPill").textContent = t < 15.8
+        ? "Open glass window: plug in any category cartridge"
+        : "4 cartridges ready — pick whatever category you care about";
+      renderDiagnosticScreen({
+        band: t < 15.8 ? "standby" : "meadow",
+        kicker: t < 15.8 ? "PKE-01 · Ready to Scan" : "Any Category You Plug In",
+        badge: "This card only",
+        headline: t < 15.8 ? "Pick any category & watch the lights" : "Clear lights, plain English, zero preaching",
+        needlePos: t < 15.8 ? 14 + Math.sin(t * 1.4) * 4 : 92,
+        chips: ["● Recipes & How-To", "● Quote & Source", "≡ Crowd vs. Wave", "◆ Calm vs. Bait"],
+        lights: [
+          { text: "Plug in any category cartridge", kind: "meadow" },
+          { text: "5 clear check-lights inside glass window", kind: "meadow" },
+          { text: "Checks each single card fresh on its own", kind: "plum" },
+          { text: "Never labels outlets, publishers, or people", kind: "plum" },
+          { text: "Hit 'Wrong? Tell us' anytime to log a fix", kind: "rose" }
+        ],
+        litCount: t < 15.8 ? Math.min(5, Math.floor(Math.max(0, t - 7.5) / 1.3)) : 5,
+        handle: "PKE-01 Studio"
+      });
+      return;
+    }
+
+    const snapP = smoothstep(seg.start, seg.start + 0.45, t);
+    setCartridge(seg.cart, snapP);
+
+    // Card glide position
+    let cardX = 364;
+    if (t < seg.arriveEnd) {
+      cardX = lerp(-180, 364, easeOutCubic((t - seg.start) / (seg.arriveEnd - seg.start)));
+    } else if (t >= seg.leaveStart) {
+      cardX = lerp(364, 920, easeInCubic((t - seg.leaveStart) / (seg.end - seg.leaveStart)));
+    }
+
+    // Lit count
+    let lit = 0;
+    if (t >= seg.lightStart) {
+      lit = Math.min(5, Math.floor((t - seg.lightStart) / seg.lightStep) + 1);
+    }
+    const resultReady = t >= seg.resultAt;
+    const card = seg.card;
+    const b = BANDS[card.band];
+
+    setWindowLamps(card.lights, lit);
+    renderCard(card, cardX, resultReady);
+
+    // Cable pulse between 5th light and result
+    const lastLightT = seg.lightStart + 4 * seg.lightStep;
+    if (t >= lastLightT && t < seg.resultAt) {
+      setCablePulse((t - lastLightT) / (seg.resultAt - lastLightT), b.hex);
+    } else {
+      setCablePulse(null);
+    }
+
+    // Antennas expressive pose
+    if (t >= seg.lightStart && !resultReady) {
+      const twitch = Math.sin((t - seg.lightStart) * 14.0) * 8;
+      setAntennas(17 + twitch, BANDS[card.lights[Math.max(0, lit - 1)].kind].hex);
+      setBeam(0.55, BANDS[card.lights[Math.max(0, lit - 1)].kind].hex);
+    } else if (resultReady) {
+      const targetA = (card.band === "ochre" || card.band === "rose") ? 42 : 22;
+      setAntennas(targetA + Math.sin(t * 3.5) * 2.5, b.hex);
+      setBeam(0.28, b.hex);
+    } else {
+      setAntennas(24 + Math.sin(t * 2.5) * 3, seg.cart.color);
+      setBeam(0.18, seg.cart.color);
+    }
+
+    // Peek pill
+    const peekEl = document.getElementById("vidPeekPill");
+    if (resultReady) {
+      peekEl.textContent = `All 5 lights checked → ${b.glyph} ${card.headline}`;
+      peekEl.style.borderColor = b.hex;
+    } else if (lit > 0) {
+      const curL = card.lights[lit - 1];
+      const lb = BANDS[curL.kind];
+      peekEl.textContent = `Light ${lit}: ${lb.glyph} ${curL.text}`;
+      peekEl.style.borderColor = lb.hex;
+    } else {
+      peekEl.textContent = `Loaded ${seg.cart.name} — rolling card under…`;
+      peekEl.style.borderColor = seg.cart.color;
+    }
+
+    // Same-feed highlight callout during Calm vs. Ragebait pair!
+    if (seg.start >= 53.5) {
+      callout.style.opacity = "1";
+      if (seg.start < 60.0) {
+        callout.textContent = "Card 1 from @metro_notes · Checked on its own";
+        callout.style.borderColor = "#FB88A3";
+      } else {
+        callout.textContent = "Same @metro_notes feed! Checked fresh → Clear Match";
+        callout.style.borderColor = "#AFE168";
+      }
+    }
+
+    // Diagnostic Screen
+    const partialPos = lit === 0 ? 12 : lerp(12, card.curvePos, lit / 5);
+    renderDiagnosticScreen({
+      band: resultReady ? card.band : "standby",
+      kicker: resultReady ? `${seg.cart.name} · ${b.label}` : `${seg.cart.name} · Checking…`,
+      badge: "This card only",
+      headline: resultReady ? card.headline : "Checking 5 open lights…",
+      needlePos: resultReady ? card.curvePos : partialPos,
+      chips: resultReady ? card.chips : ["○ Watching lights click on one by one"],
+      lights: card.lights,
+      litCount: lit,
+      handle: card.handle
+    });
+  }
+
+  // ── EPISODE 2 RENDERER (Zoom Right Into the Glass Window + Pick Your Own Colors Nod!) ──
+  const EP2_LIGHTS = [
+    { kind: "meadow", short: "Link opens real video",      title: "Link opens the real bakery video clip (4:22)",            t: 17.0 },
+    { kind: "meadow", short: "Same baker speaking",        title: "Same head baker is actually speaking on camera",          t: 22.6 },
+    { kind: "rose",   short: "Clip cuts mid-sentence",     title: "Short clip cuts off right in the middle of the sentence", t: 28.2 },
+    { kind: "rose",   short: "Leaves out '...while hot'",  title: "Leaves out: ‘…if you slice it while it's steaming hot!’", t: 34.0 },
+    { kind: "plum",   short: "Checks this card only",      title: "Checks this single card only — zero blanket outlet tag",  t: 40.0 }
+  ];
+
+  const EP2_CARD = {
+    handle: "@town_bulletin", avatar: "TB", time: "11:02 AM",
+    text: "“The head baker says sourdough is ‘basically ruined’ at home.”",
+    source: "Linked: Bakery Q&A (4:22)",
+    band: "rose", curvePos: 36,
+    headline: "Quote missing key context",
+    chips: ["◆ Leaves out ‘…if you slice it while hot’", "◆ Clip cuts mid-sentence", "○ Not a bossy ‘FAKE’ stamp"],
+    lights: EP2_LIGHTS.map(l => ({ text: l.short, kind: l.kind }))
+  };
+
+  function renderEp02(ep, t) {
+    document.getElementById("ep3Drawer").style.opacity = "0";
+    document.getElementById("ep3FixLog").style.opacity = "0";
+    document.getElementById("studioCursor").style.opacity = "0";
+    document.getElementById("vWrongBtn").style.display = "none";
+
+    const wide = document.getElementById("wideView");
+    const macro = document.getElementById("macroView");
+    const colorsNod = document.getElementById("colorsNodOverlay");
+    const callout = document.getElementById("stageCalloutTag");
+
+    // Belt motion during 8.2..11.4
+    let beltDist = 0;
+    if (t > 8.2) beltDist = (Math.min(t, 11.4) - 8.2) * 145;
+    setBeltMotion(beltDist);
+
+    const quoteCart = { name: "Quote & Source", short: "● QUOTE & SOURCE", color: "#AFE168", fg: "#15181F", idx: 0 };
+    setCartridge(quoteCart, smoothstep(10.0, 10.45, t));
+
+    // Zoom blend: zooms in 11.2 -> 12.6, stays macro until 45.8, zooms out 45.8 -> 47.0
+    const zIn = smoothstep(11.2, 12.6, t);
+    const zOut = smoothstep(45.8, 47.0, t);
+    const macroAmt = zIn * (1 - zOut);
+
+    wide.style.opacity = String(1 - macroAmt);
+    wide.style.transform = `scale(${1 + macroAmt * 0.45})`;
+    macro.style.opacity = String(macroAmt);
+    macro.style.transform = `scale(${0.92 + macroAmt * 0.08})`;
+
+    // Colors Nod Overlay (58.8s..65.4s)
+    const cIn = smoothstep(58.8, 59.4, t);
+    const cOut = smoothstep(65.0, 65.6, t);
+    colorsNod.style.opacity = String(cIn * (1 - cOut));
+
+    // Compute how many lights are lit
+    let lit = 0;
+    for (let i = 0; i < EP2_LIGHTS.length; i++) {
+      if (t >= EP2_LIGHTS[i].t) lit = i + 1;
+    }
+
+    // Update Macro Window Bulbs & Spotlight Card
+    const activeIdx = Math.max(0, Math.min(4, lit - 1));
+    macroSlots.forEach((slot, idx) => {
+      const bulb = slot.querySelector(".macro-bulb");
+      const num = slot.querySelector(".macro-bulb-num");
+      const l = EP2_LIGHTS[idx];
+      const b = BANDS[l.kind];
+      if (idx < lit) {
+        const isCurrent = idx === activeIdx && lit > 0;
+        bulb.style.background = b.hex;
+        bulb.style.color = b.fg;
+        bulb.style.borderColor = isCurrent ? "#FFFFFF" : b.hex;
+        bulb.style.boxShadow = isCurrent ? `0 0 34px ${b.hex}, 0 0 0 5px rgba(255,255,255,0.22)` : `0 0 18px ${b.glow}`;
+        bulb.textContent = b.glyph;
+        num.style.color = "#F9F6EF";
+      } else {
+        bulb.style.background = "#1D222E";
+        bulb.style.color = "#5C6478";
+        bulb.style.borderColor = "#444D63";
+        bulb.style.boxShadow = "none";
+        bulb.textContent = "○";
+        num.style.color = "#778094";
+      }
+    });
+
+    const spotBox = document.getElementById("macroSpotlight");
+    const spotKick = document.getElementById("macroSpotKicker");
+    const spotTitle = document.getElementById("macroSpotTitle");
+    if (lit === 0) {
+      spotBox.style.borderColor = "#AFE168";
+      spotKick.style.color = "#AFE168";
+      spotKick.textContent = "GLASS PEEK WINDOW · READY";
+      spotTitle.textContent = "Watch all 5 plain-English lights click on one by one…";
+    } else {
+      const cur = EP2_LIGHTS[activeIdx];
+      const cb = BANDS[cur.kind];
+      spotBox.style.borderColor = cb.hex;
+      spotKick.style.color = cb.hex;
+      spotKick.textContent = `LIGHT ${activeIdx + 1} OF 5 · ${cb.glyph} ${cb.label.toUpperCase()}`;
+      spotTitle.textContent = cur.title;
+    }
+
+    document.getElementById("macroTally").innerHTML = EP2_LIGHTS.map((l, idx) => {
+      const lb = BANDS[l.kind];
+      const isLit = idx < lit;
+      const dotSt = isLit ? `background:${lb.hex};color:${lb.fg}` : `background:#282F3E;color:#6E778A`;
+      return `<div class="macro-tally-item ${isLit ? "lit" : ""}"><span class="vid-lg" style="${dotSt}">${lb.glyph}</span><span>${l.short}</span></div>`;
+    }).join("");
+
+    // Wide studio state (before zoom in and after zoom out!)
+    const cardX = t < 8.2 ? -180 : (t < 11.4 ? lerp(-180, 364, easeOutCubic((t - 8.2) / 3.2)) : 364);
+    const resultReady = t >= 47.0;
+    setWindowLamps(EP2_CARD.lights, lit);
+    renderCard(EP2_CARD, cardX, resultReady);
+    setBeam(resultReady ? 0.30 : 0.22, resultReady ? "#FB88A3" : "#AFE168");
+    setAntennas(resultReady ? 40 + Math.sin(t * 3) * 3 : 24 + Math.sin(t * 2.5) * 3, resultReady ? "#FB88A3" : "#AFE168");
+    setCablePulse(t >= 46.4 && t < 47.2 ? (t - 46.4) / 0.8 : null, "#FB88A3");
+
+    const peekEl = document.getElementById("vidPeekPill");
+    if (resultReady) {
+      peekEl.textContent = "All 5 lights checked → ◆ Quote missing key context";
+      peekEl.style.borderColor = "#FB88A3";
+      callout.style.opacity = "1";
+      callout.style.borderColor = "#FB88A3";
+      callout.textContent = "Never stamps a bossy 'FAKE' · Never labels @town_bulletin";
+    } else {
+      peekEl.textContent = "Glass peek window: every single check is right in the open";
+      peekEl.style.borderColor = "#AFE168";
+      callout.style.opacity = "0";
+    }
+
+    renderDiagnosticScreen({
+      band: resultReady ? "rose" : "standby",
+      kicker: resultReady ? "Quote & Source · Second Look" : "Quote & Source · Open Window",
+      badge: "This card only",
+      headline: resultReady ? "Quote missing key context" : "Peek inside to see every check-light",
+      needlePos: resultReady ? 36 : 14,
+      chips: resultReady ? EP2_CARD.chips : ["○ Zero hidden black-box score", "○ Every light shown in plain English"],
+      lights: EP2_CARD.lights,
+      litCount: resultReady ? 5 : lit,
+      handle: "@town_bulletin"
+    });
+  }
+
+  // ── EPISODE 3 RENDERER (Inside Joke Tricks Scanner -> Click Button -> Instant Flip + Open Fix Log!) ──
+  const EP3_CARD = {
+    handle: "Local Band Thread", avatar: "34", time: "34 replies · 2m",
+    text: "“PLAY FREE BIRD ON THE ACCORDION!!”  (×34 concertgoers chanting the band's famous inside joke)",
+    source: "34 matching replies in 2 min",
+    band: "ochre", curvePos: 67,
+    headline: "Same phrase posted 34 times in 2 min",
+    chips: ["≡ 34 matching phrases in 2 min", "◆ Short burst timing", "◆ Looks like a wave at first"],
+    lights: [
+      { text: "Same phrase repeated ×34", kind: "ochre" },
+      { text: "Burst arrived within 2 minutes", kind: "ochre" },
+      { text: "All-caps chant wording", kind: "rose" },
+      { text: "Thread replies laughing along", kind: "plum" },
+      { text: "Could be an inside joke — your call!", kind: "rose" }
+    ]
+  };
+
+  function renderEp03(ep, t) {
+    document.getElementById("wideView").style.opacity = "1";
+    document.getElementById("wideView").style.transform = "scale(1)";
+    document.getElementById("macroView").style.opacity = "0";
+    document.getElementById("colorsNodOverlay").style.opacity = "0";
+    document.getElementById("vWrongBtn").style.display = "flex";
+
+    let beltDist = 0;
+    if (t > 9.6) beltDist = (Math.min(t, 12.2) - 9.6) * 145;
+    setBeltMotion(beltDist);
+
+    const crowdCart = { name: "Crowd vs. Copy-Paste", short: "≡ CROWD VS. WAVE", color: "#B08E1E", fg: "#15181F", idx: 2 };
+    setCartridge(crowdCart, smoothstep(9.8, 10.25, t));
+
+    const cardX = t < 9.6 ? -180 : (t < 12.2 ? lerp(-180, 364, easeOutCubic((t - 9.6) / 2.6)) : 364);
+
+    // 5 lights click on at 13.0, 13.7, 14.4, 15.1, 15.8
+    let lit = 0;
+    if (t >= 13.0) lit = Math.min(5, Math.floor((t - 13.0) / 0.7) + 1);
+    const initialDone = t >= 17.2;
+    const isFixed = t >= 36.2;
+    const isTuned = t >= 54.0;
+
+    // Update lights (at 54.0s light 5 glows fresh Spring-Meadow after open tuning pulse!)
+    const displayLights = EP3_CARD.lights.map((l, idx) =>
+      (isTuned && idx === 4) ? { text: "Checks thread context — never labels people", kind: "meadow" } : l
+    );
+
+    setWindowLamps(displayLights, lit);
+    renderCard(EP3_CARD, cardX, initialDone, isFixed ? "plum" : null);
+
+    // Signal pulse: 16.4->17.2 forward (ochre), 50.8->53.8 REVERSE feedback pulse from Fix Log back to arch (meadow)!
+    if (t >= 16.4 && t < 17.2) {
+      setCablePulse((t - 16.4) / 0.8, "#B08E1E");
+    } else if (t >= 50.8 && t < 53.8) {
+      setCablePulse(1 - (t - 50.8) / 3.0, "#AFE168");
+    } else {
+      setCablePulse(null);
+    }
+
+    // Antennas
+    if (t >= 13.0 && !initialDone) {
+      setAntennas(18 + Math.sin((t - 13.0) * 14) * 8, "#B08E1E");
+      setBeam(0.55, "#B08E1E");
+    } else if (isFixed) {
+      const tipCol = isTuned ? "#AFE168" : "#A44CA3";
+      setAntennas(21 + Math.sin(t * 2.4) * 3, tipCol);
+      setBeam(0.32, tipCol);
+    } else if (initialDone) {
+      setAntennas(43 + Math.sin(t * 4) * 3, "#B08E1E");
+      setBeam(0.28, "#B08E1E");
+    } else {
+      setAntennas(24 + Math.sin(t * 2.5) * 3, "#B08E1E");
+      setBeam(0.18, "#B08E1E");
+    }
+
+    // Peek pill & callout
+    const peekEl = document.getElementById("vidPeekPill");
+    const callout = document.getElementById("stageCalloutTag");
+    if (isTuned) {
+      peekEl.textContent = "● Openly tuned: checks thread context · never labels people";
+      peekEl.style.borderColor = "#AFE168";
+      callout.style.opacity = "1";
+      callout.style.borderColor = "#AFE168";
+      callout.textContent = "● Fix #042 shared openly — sharper for everyone!";
+    } else if (isFixed) {
+      peekEl.textContent = "Updated by you → ○ Fan inside joke — real crowd";
+      peekEl.style.borderColor = "#A44CA3";
+      callout.style.opacity = "1";
+      callout.style.borderColor = "#A44CA3";
+      callout.textContent = "Screen flipped instantly + Fix #042 logged publicly";
+    } else if (initialDone) {
+      peekEl.textContent = "All 5 lights checked → ≡ Same phrase posted 34 times in 2 min";
+      peekEl.style.borderColor = "#B08E1E";
+      callout.style.opacity = t >= 21.0 ? "1" : "0";
+      callout.style.borderColor = "#FB88A3";
+      callout.textContent = "Wait — that's the local band's running gag!";
+    } else if (lit > 0) {
+      const curL = EP3_CARD.lights[lit - 1];
+      const lb = BANDS[curL.kind];
+      peekEl.textContent = `Light ${lit}: ${lb.glyph} ${curL.text}`;
+      peekEl.style.borderColor = lb.hex;
+      callout.style.opacity = "0";
+    } else {
+      peekEl.textContent = "Loaded Crowd vs. Copy-Paste — rolling thread under…";
+      peekEl.style.borderColor = "#B08E1E";
+      callout.style.opacity = "0";
+    }
+
+    // Diagnostic Screen state (before fix vs after fix!)
+    if (!initialDone) {
+      renderDiagnosticScreen({
+        band: "standby",
+        kicker: "Crowd vs. Copy-Paste · Checking…",
+        badge: "This card only",
+        headline: "Checking 5 open lights…",
+        needlePos: lit === 0 ? 12 : lerp(12, 67, lit / 5),
+        chips: ["○ Checking thread replies"],
+        lights: displayLights,
+        litCount: lit,
+        handle: EP3_CARD.handle
+      });
+    } else if (!isFixed) {
+      renderDiagnosticScreen({
+        band: "ochre",
+        kicker: "Crowd vs. Copy-Paste · Wave Spike",
+        badge: "This card only",
+        headline: EP3_CARD.headline,
+        needlePos: 67,
+        chips: EP3_CARD.chips,
+        lights: displayLights,
+        litCount: 5,
+        handle: EP3_CARD.handle
+      });
+    } else {
+      renderDiagnosticScreen({
+        band: "plum",
+        kicker: "Crowd vs. Wave · Fixed by you",
+        badge: "Open Fix #042",
+        headline: "Fan inside joke — real crowd",
+        needlePos: 9,
+        chips: ["○ Updated immediately by you", "● Logged publicly as Fix #042", "○ Never labels people"],
+        lights: displayLights,
+        litCount: 5,
+        handle: EP3_CARD.handle
+      });
+    }
+
+    // Wrong? Tell Us button press bounce (26.1s..26.5s)
+    const wBtn = document.getElementById("vWrongBtn");
+    wBtn.classList.toggle("pressed", t >= 26.1 && t <= 26.55);
+
+    // Override Drawer Overlay (opens 26.4s -> closes 36.2s)
+    const drawer = document.getElementById("ep3Drawer");
+    const dIn = smoothstep(26.4, 26.9, t);
+    const dOut = smoothstep(36.0, 36.35, t);
+    const dOp = dIn * (1 - dOut);
+    drawer.style.opacity = String(dOp);
+    drawer.style.transform = `translateY(${(1 - dOp) * 14}px)`;
+    document.getElementById("ep3Opt1").classList.toggle("picked", t >= 31.3);
+    document.getElementById("ep3SubmitBtn").classList.toggle("pressed", t >= 35.75 && t <= 36.2);
+
+    // Open Fix Log Panel (slides in 37.0s -> stays visible through 64.5s!)
+    const fl = document.getElementById("ep3FixLog");
+    const flIn = smoothstep(37.0, 37.8, t);
+    fl.style.opacity = String(flIn);
+    fl.style.transform = `translateY(${(1 - flIn) * 24}px)`;
+
+    // Warm Animated Cursor (23.8s -> 36.8s)
+    const cur = document.getElementById("studioCursor");
+    const ring = document.getElementById("cursorRing");
+    if (t >= 23.8 && t <= 36.8) {
+      cur.style.opacity = String(smoothstep(23.8, 24.3, t) * (1 - smoothstep(36.3, 36.8, t)));
+      let cx = 860, cy = 410;
+      if (t < 26.1) {
+        const p = smoothstep(24.0, 26.0, t);
+        cx = lerp(740, 1005, p); cy = lerp(370, 488, p); // Move onto "Think it got this wrong?" button
+      } else if (t < 31.3) {
+        const p = smoothstep(27.8, 31.0, t);
+        cx = lerp(1005, 960, p); cy = lerp(488, 286, p); // Move cleanly onto Option 1: "Fan inside joke"
+      } else {
+        const p = smoothstep(32.5, 35.6, t);
+        cx = lerp(960, 1010, p); cy = lerp(286, 424, p); // Move cleanly onto "Flip Screen & Log Fix Openly"
+      }
+      cur.style.left = `${cx}px`;
+      cur.style.top = `${cy}px`;
+
+      // Click ripple rings at 26.2s, 31.4s, 35.9s
+      let rP = 0;
+      for (const ct of [26.2, 31.4, 35.9]) {
+        if (t >= ct && t <= ct + 0.5) rP = (t - ct) / 0.5;
+      }
+      if (rP > 0) {
+        ring.style.opacity = String(1 - rP);
+        ring.style.transform = `scale(${0.4 + rP * 1.3})`;
+      } else {
+        ring.style.opacity = "0";
+      }
+    } else {
+      cur.style.opacity = "0";
+    }
+  }
+
+  window.renderAt = (epId, t) => {
+    if (!SPEC) return;
+    const ep = SPEC.episodes[epId];
+    document.getElementById("topEpTag").textContent = ep.epTag;
+    document.getElementById("topEpTitle").textContent = ep.title;
+    document.getElementById("progressFill").style.width = `${clamp01(t / ep.duration) * 100}%`;
+
+    if (epId === "ep01") renderEp01(ep, t);
+    else if (epId === "ep02") renderEp02(ep, t);
+    else if (epId === "ep03") renderEp03(ep, t);
+
+    renderSlate(ep, t);
+    renderCaption(ep, t);
+  };
+})();
+</script>
+</body>
+</html>

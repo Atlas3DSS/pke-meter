@@ -1,0 +1,18 @@
+{
+  "schema": "pke-cartridge-v1",
+  "id": "calm_vs_bait",
+  "name": "Calm vs. Ragebait",
+  "tagline": "Spots concrete breakdowns vs. urgent outrage hooks that leave out key numbers or context.",
+  "never_labels_outlets": true,
+  "lights": [
+    {"id": "timeframe", "label": "Timeframe & numbers shown", "what_it_checks": "Concrete dates, counts, or denominators present."},
+    {"id": "primary_link", "label": "Links back to original detail", "what_it_checks": "Reader can inspect the raw source directly."},
+    {"id": "no_urgency_hook", "label": "No artificial panic hook", "what_it_checks": "Avoids 'share before deleted' / outrage framing."},
+    {"id": "both_context", "label": "Keeps key trade-offs visible", "what_it_checks": "Does not hide obvious caveats."},
+    {"id": "card_only", "label": "Checks this card only", "what_it_checks": "Never labels people or outlets."}
+  ],
+  "sample_cards": [
+    {"card_id": "cb_01", "text": "Bus route 14 adds 10-minute weekday frequency starting May 3; weekend schedule unchanged (full PDF linked).", "band": 0, "summary": "Calm, concrete breakdown", "lights_on": [true, true, true, true, true]},
+    {"card_id": "cb_02", "text": "THEY ARE QUIETLY SHUTTING EVERYTHING DOWN!! Share before this disappears!", "band": 1, "summary": "Urgent hook — missing dates & source", "lights_on": [false, false, false, false, true]}
+  ]
+}

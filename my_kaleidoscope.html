@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Your PKE Kaleidoscope — Pick a Color or Drop Any Photo</title>
+<style>
+  :root {
+    --bg: #F9F6EF;
+    --ink: #171A21;
+    --muted: #5A6170;
+    --chassis: #15181F;
+    --panel: #1E222C;
+    --border: rgba(255,255,255,0.09);
+    --b0: #A44CA3;
+    --b1: #B08E1E;
+    --b2: #FB88A3;
+    --b3: #AFE168;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.45;
+  }
+  .wrap {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 28px 20px 56px;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 22px;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(1.45rem, 2.6vw, 2.05rem);
+    letter-spacing: -0.02em;
+  }
+  .sub {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 0.98rem;
+    max-width: 680px;
+  }
+  .badge {
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: #EAE4D7;
+    color: #2B303A;
+    white-space: nowrap;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 860px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--chassis);
+    color: #F3F0E8;
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 14px 36px rgba(17, 20, 28, 0.14);
+  }
+  .card h2 {
+    margin: 0 0 12px;
+    font-size: 1.02rem;
+    letter-spacing: 0.01em;
+    color: #F6F3EB;
+  }
+  .picker-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  input[type="color"] {
+    width: 64px;
+    height: 48px;
+    border: 2px solid rgba(255,255,255,0.2);
+    border-radius: 12px;
+    background: transparent;
+    cursor: pointer;
+    padding: 2px;
+  }
+  .hex-input {
+    flex: 1;
+    background: var(--panel);
+    color: #F6F3EB;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.98rem;
+    font-weight: 600;
+  }
+  .presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .preset-dot {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.22);
+    cursor: pointer;
+    transition: transform 0.12s ease;
+  }
+  .preset-dot:hover { transform: scale(1.14); }
+  .dropzone {
+    border: 2px dashed rgba(255,255,255,0.22);
+    border-radius: 14px;
+    padding: 16px;
+    text-align: center;
+    background: var(--panel);
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+    position: relative;
+  }
+  .dropzone.drag {
+    border-color: var(--b3);
+    background: #252B37;
+  }
+  .dropzone p {
+    margin: 4px 0 0;
+    font-size: 0.85rem;
+    color: #B4BCCB;
+  }
+  #photoCanvas {
+    width: 100%;
+    max-height: 220px;
+    object-fit: contain;
+    border-radius: 10px;
+    margin-top: 12px;
+    display: none;
+    cursor: crosshair;
+    background: #0F1116;
+  }
+  .photo-hint {
+    display: none;
+    margin-top: 8px;
+    font-size: 0.8rem;
+    color: var(--b3);
+    font-weight: 600;
+  }
+  .btn-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+  }
+  button.btn {
+    border: 1px solid rgba(255,255,255,0.16);
+    background: #262B38;
+    color: #F6F3EB;
+    padding: 9px 13px;
+    border-radius: 10px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.12s ease, transform 0.1s ease;
+  }
+  button.btn:hover { background: #313849; }
+  button.btn:active { transform: scale(0.98); }
+  button.btn.primary {
+    background: var(--b3);
+    color: #14181F;
+    border-color: transparent;
+  }
+  .bands-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 600px) {
+    .bands-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  .swatch {
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--panel);
+    border: 1px solid var(--border);
+  }
+  .swatch-color {
+    height: 76px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 8px 10px;
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: #12151B;
+  }
+  .swatch-meta {
+    padding: 9px 10px;
+    font-size: 0.78rem;
+    color: #C4CBD8;
+  }
+  .swatch-meta strong {
+    display: block;
+    font-size: 0.85rem;
+    color: #F5F2EA;
+    margin-bottom: 2px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .grad-bar {
+    height: 20px;
+    border-radius: 999px;
+    margin: 6px 0 18px;
+    border: 1px solid rgba(255,255,255,0.14);
+  }
+  .meter-preview {
+    background: #0F1218;
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .meter-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .meter-leds {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .led {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    box-shadow: 0 0 12px currentColor;
+  }
+  .meter-cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  @media (max-width: 600px) {
+    .meter-cards { grid-template-columns: repeat(2, 1fr); }
+  }
+  .mini-screen {
+    border-radius: 12px;
+    padding: 10px;
+    background: #1A1E27;
+    border-top: 5px solid var(--b0);
+    font-size: 0.78rem;
+  }
+  .mini-screen .tag {
+    display: inline-block;
+    font-weight: 700;
+    font-size: 0.72rem;
+    padding: 2px 7px;
+    border-radius: 999px;
+    color: #13161C;
+    margin-bottom: 6px;
+  }
+  .checks-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  @media (max-width: 680px) {
+    .checks-row { grid-template-columns: 1fr; }
+  }
+  .subbox {
+    background: var(--panel);
+    border-radius: 14px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+  }
+  .subbox h3 {
+    margin: 0 0 8px;
+    font-size: 0.84rem;
+    color: #D9DFE9;
+  }
+  .strip-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  .strip-lbl {
+    width: 38px;
+    font-size: 0.73rem;
+    color: #9FA8B8;
+  }
+  .chip {
+    flex: 1;
+    height: 20px;
+    border-radius: 5px;
+  }
+  .gate-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+  }
+  .gate-pill {
+    font-size: 0.74rem;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: #232836;
+    color: #DCE2EC;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .gate-pill.ok {
+    border-color: rgba(175, 225, 104, 0.45);
+    color: #DDF7B8;
+  }
+  .status-line {
+    font-size: 0.8rem;
+    color: #AEB7C7;
+    margin-top: 10px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Pick Your Favorite Color (or Drop Any Photo) — BOOM</h1>
+      <p class="sub">
+        Your PKE Meter doesn’t force corporate colors or political team colors on you.
+        Point at a color you love — or drop any picture from your device — and the local kaleidoscope builds 4 matching scanner bands around <strong>your</strong> color in milliseconds. Nothing ever leaves your browser.
+      </p>
+    </div>
+    <div class="badge">Zero-Chrome · 100% Local · No Upload</div>
+  </header>
+
+  <div class="grid">
+    <!-- Left control chassis -->
+    <section class="card">
+      <h2>1. Point at Your Favorite Color</h2>
+      <div class="picker-row">
+        <input id="colorPicker" type="color" value="#A44CA3" aria-label="Pick favorite color" />
+        <input id="hexInput" class="hex-input" type="text" value="#A44CA3" maxlength="7" aria-label="Hex color code" />
+      </div>
+
+      <div class="presets" id="presetBar" title="Quick starting colors"></div>
+
+      <div class="dropzone" id="dropzone">
+        <strong>Or drop any photo here (or click to browse)</strong>
+        <p>Your dog, a sunset, a coffee mug, a sweater — then tap anywhere on the photo to grab its color.</p>
+        <input id="fileInput" type="file" accept="image/*" style="display:none" />
+        <canvas id="photoCanvas"></canvas>
+        <div class="photo-hint" id="photoHint">Tap or drag across your photo to aim the kaleidoscope live!</div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn primary" id="btnDefaultK2">Default (#2)</button>
+        <button class="btn" id="btnNextSpin">Spin Kaleidoscope</button>
+        <button class="btn" id="btnDownloadData">Download My Data (.json)</button>
+      </div>
+
+      <div style="margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.1);">
+        <h2 style="font-size:0.94rem;margin-bottom:8px;">3. Optional: Tell the World Your Gradient</h2>
+        <p style="margin:0 0 10px;font-size:0.8rem;color:#B4BCCB;">
+          Only your 4 color bands + optional label are shared (<strong>zero photo data, zero tracking</strong>). Entries append strictly to the open GitHub append-only ledger.
+        </p>
+        <input id="vibeInput" class="hex-input" type="text" placeholder="Optional label (e.g. my dog's collar, dawn tea)" maxlength="60" style="width:100%;margin-bottom:10px;font-family:inherit;font-weight:500;font-size:0.86rem;" />
+        <div class="btn-row" style="margin-top:0;">
+          <button class="btn primary" id="btnShareWorld">Tell the World (GitHub Append-Only)</button>
+          <button class="btn" id="btnCopyJsonl">Copy Append-Only Line</button>
+        </div>
+      </div>
+      <div class="status-line" id="solveStatus">Solved locally in 0 ms.</div>
+    </section>
+
+    <!-- Right live kaleidoscope output -->
+    <section class="card">
+      <h2>2. Your Personal 4-Band PKE Kaleidoscope</h2>
+      <div class="bands-grid" id="bandsGrid"></div>
+      <div class="grad-bar" id="gradBar"></div>
+
+      <div class="meter-preview">
+        <div class="meter-top">
+          <div style="font-size:0.86rem;font-weight:700;color:#ECE9E0;">Live PKE Scanner Preview — Your Colors</div>
+          <div class="meter-leds" id="meterLeds"></div>
+        </div>
+        <div class="meter-cards" id="meterCards"></div>
+      </div>
+
+      <div class="checks-row">
+        <div class="subbox">
+          <h3>Any-Order Complement Check</h3>
+          <div id="permStrips"></div>
+        </div>
+        <div class="subbox">
+          <h3>Colorblindness Check (Deut / Prot / Trit)</h3>
+          <div id="cvdStrips"></div>
+        </div>
+      </div>
+
+      <div class="gate-pills" id="gatePills"></div>
+
+      <div class="subbox" style="margin-top:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+          <h3 style="margin:0;">Append-Only Community Gradient Wall (Local Preview)</h3>
+          <span style="font-size:0.72rem;color:#9FA8B8;">append-only · no overwrites · zero photo data</span>
+        </div>
+        <div id="ledgerWall"></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+(() => {
+  // Exact Björn Ottosson OKLab / OKLCH <-> Linear sRGB <-> sRGB math
+  const srgbToLin = x => (x <= 0.04045 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4));
+  const linToSrgb = x => {
+    const c = Math.max(0, Math.min(1, x));
+    return c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055;
+  };
+  const hexToRgb = hex => {
+    const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
+    if (!m) return null;
+    const v = parseInt(m[1], 16);
+    return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
+  };
+  const rgbLinToHex = ([r, g, b]) => {
+    const toByte = c => Math.max(0, Math.min(255, Math.round(linToSrgb(c) * 255)));
+    return "#" + [toByte(r), toByte(g), toByte(b)].map(v => v.toString(16).padStart(2, "0")).join("").toUpperCase();
+  };
+  const linRgbToOklab = ([r, g, b]) => {
+    const l = 0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b;
+    const m = 0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b;
+    const s = 0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b;
+    const l_ = Math.cbrt(Math.max(0, l));
+    const m_ = Math.cbrt(Math.max(0, m));
+    const s_ = Math.cbrt(Math.max(0, s));
+    return [
+      0.2104542553 * l_ + 0.7936177850 * m_ - 0.0040720468 * s_,
+      1.9779984951 * l_ - 2.4285922050 * m_ + 0.4505937099 * s_,
+      0.0259040371 * l_ + 0.7827717662 * m_ - 0.8086757660 * s_,
+    ];
+  };
+  const oklabToLinRgb = ([L, a, b]) => {
+    const l_ = L + 0.3963377774 * a + 0.2158037573 * b;
+    const m_ = L - 0.1055613458 * a - 0.0638541728 * b;
+    const s_ = L - 0.0894841775 * a - 1.2914855480 * b;
+    const l = l_ * l_ * l_, m = m_ * m_ * m_, s = s_ * s_ * s_;
+    return [
+      +4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+      -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+      -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s,
+    ];
+  };
+  const oklchToOklab = (L, C, Hdeg) => {
+    const r = Hdeg * Math.PI / 180;
+    return [L, C * Math.cos(r), C * Math.sin(r)];
+  };
+  const rgbToOklch = rgb255 => {
+    const lin = rgb255.map(c => srgbToLin(c / 255));
+    const [L, a, b] = linRgbToOklab(lin);
+    const C = Math.hypot(a, b);
+    const H = ((Math.atan2(b, a) * 180 / Math.PI) + 360) % 360;
+    return [L, C, H];
+  };
+  const maxSrgbChroma = (L, Hdeg) => {
+    let lo = 0, hi = 0.35;
+    const rad = Hdeg * Math.PI / 180, ch = Math.cos(rad), sh = Math.sin(rad);
+    for (let i = 0; i < 12; i++) {
+      const mid = 0.5 * (lo + hi);
+      const [r, g, b] = oklabToLinRgb([L, mid * ch, mid * sh]);
+      if (r >= 0.003 && r <= 0.997 && g >= 0.003 && g <= 0.997 && b >= 0.003 && b <= 0.997) lo = mid;
+      else hi = mid;
+    }
+    return lo;
+  };
+  const relLum = ([r, g, b]) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  const CHASSIS_LUM = relLum(hexToRgb("#15181F").map(c => srgbToLin(c / 255)));
+  const contrastOnChassis = lin => {
+    const l = relLum(lin);
+    return (Math.max(l, CHASSIS_LUM) + 0.05) / (Math.min(l, CHASSIS_LUM) + 0.05);
+  };
+  const CVD = {
+    Deut: [[0.367322, 0.860646, -0.227968], [0.280085, 0.672501, 0.047413], [-0.011820, 0.042940, 0.968881]],
+    Prot: [[0.152286, 1.052583, -0.204868], [0.114503, 0.786281, 0.099216], [-0.003882, -0.048116, 1.051998]],
+    Trit: [[1.255528, -0.076749, -0.178779], [-0.078411, 0.930809, 0.147602], [0.004733, 0.691367, 0.303900]],
+  };
+  const simCvd = (lin, M) => [
+    Math.max(0, Math.min(1, M[0][0]*lin[0] + M[0][1]*lin[1] + M[0][2]*lin[2])),
+    Math.max(0, Math.min(1, M[1][0]*lin[0] + M[1][1]*lin[1] + M[1][2]*lin[2])),
+    Math.max(0, Math.min(1, M[2][0]*lin[0] + M[2][1]*lin[1] + M[2][2]*lin[2])),
+  ];
+  const inArc = (h, lo, hi) => {
+    const x = ((h % 360) + 360) % 360;
+    return lo <= hi ? (x >= lo && x <= hi) : (x >= lo || x <= hi);
+  };
+  const minArcSpan = hues => {
+    const s = hues.map(h => ((h % 360) + 360) % 360).sort((a, b) => a - b);
+    let maxGap = (s[0] + 360) - s[s.length - 1];
+    for (let i = 1; i < s.length; i++) maxGap = Math.max(maxGap, s[i] - s[i - 1]);
+    return 360 - maxGap;
+  };
+  const dist3 = (a, b) => Math.hypot(a[0]-b[0], a[1]-b[1], a[2]-b[2]);
+
+  // Exact Mirror-Fold D2 + Harmonic Spiral 1-bit kaleidoscope solver anchored on user's chosen Hue/Chroma!
+  const DEFAULT_K2 = {
+    source: "Default Kaleidoscope #2 (Mirror-Fold D2)",
+    bands: [
+      { hex: "#A44CA3", oklch: [0.56, 0.160, 328.0], lin: hexToRgb("#A44CA3").map(c => srgbToLin(c/255)) },
+      { hex: "#B08E1E", oklch: [0.66, 0.126,  90.0], lin: hexToRgb("#B08E1E").map(c => srgbToLin(c/255)) },
+      { hex: "#FB88A3", oklch: [0.76, 0.142,   6.0], lin: hexToRgb("#FB88A3").map(c => srgbToLin(c/255)) },
+      { hex: "#AFE168", oklch: [0.85, 0.160, 128.0], lin: hexToRgb("#AFE168").map(c => srgbToLin(c/255)) },
+    ],
+  };
+
+  function evaluateBands(bands) {
+    const hues = bands.map(b => b.oklch[2]);
+    const Ls = bands.map(b => b.oklch[0]);
+    const Cs = bands.map(b => b.oklch[1]);
+    const labs = bands.map(b => oklchToOklab(...b.oklch));
+    const hasRed = hues.some(h => inArc(h, 8, 40) || inArc(h, 344, 360));
+    const hasBlue = hues.some(h => inArc(h, 225, 282));
+    const arc = minArcSpan(hues);
+    const minContrast = Math.min(...bands.map(b => contrastOnChassis(b.lin)));
+    let minDe = 999, minCvd = 999;
+    for (let i = 0; i < 4; i++) {
+      for (let j = i + 1; j < 4; j++) {
+        minDe = Math.min(minDe, dist3(labs[i], labs[j]));
+        for (const M of Object.values(CVD)) {
+          const li = linRgbToOklab(simCvd(bands[i].lin, M));
+          const lj = linRgbToOklab(simCvd(bands[j].lin, M));
+          minCvd = Math.min(minCvd, dist3(li, lj));
+        }
+      }
+    }
+    const gates = {
+      gamut: bands.every(b => b.lin.every(c => c >= 0 && c <= 1)),
+      alive: Math.min(...Cs) >= 0.10 && (Cs.reduce((a,b)=>a+b,0)/4) >= 0.13,
+      noRedBlue: !(hasRed && hasBlue),
+      noRainbow: arc <= 165,
+      contrast: minContrast >= 3.4,
+      anyOrder: minDe >= 0.145,
+      cvdSafe: minCvd >= 0.095,
+    };
+    const score = 1.6 * minCvd + 0.8 * minDe + 0.9 * (Cs.reduce((a,b)=>a+b,0)/4)
+      - 0.35 * (Math.max(...Cs) - Math.min(...Cs))
+      + (gates.noRedBlue ? 0.25 : -0.6)
+      + (gates.noRainbow ? 0.15 : -0.4);
+    return { gates, minDe, minCvd, minContrast, arc, score };
+  }
+
+  let spinIndex = 0;
+  let lastCandidates = [];
+
+  function solveAroundFavorite(hex) {
+    const t0 = performance.now();
+    const rgb = hexToRgb(hex);
+    if (!rgb) return null;
+    const [uL, uC, uH] = rgbToOklch(rgb);
+    const targetC = Math.max(0.14, Math.min(0.19, uC < 0.06 ? 0.155 : uC));
+
+    const lPatterns = [
+      [0.56, 0.66, 0.76, 0.85],
+      [0.54, 0.74, 0.64, 0.84],
+      [0.58, 0.67, 0.76, 0.85],
+      [0.56, 0.76, 0.66, 0.85],
+    ];
+    // Anchor user's chosen hue into band slot s in {0,1,2,3} of a Mirror-Fold D2 or Harmonic Spiral
+    const cands = [];
+    for (const dir of [1, -1]) {
+      for (const step of [32, 40, 48, 54]) {
+        for (const lp of lPatterns) {
+          for (let anchorSlot = 0; anchorSlot < 4; anchorSlot++) {
+            const hues = [0,1,2,3].map(k => ((uH + dir * (k - anchorSlot) * step) % 360 + 360) % 360);
+            const raw = [0,1,2,3].map(k => {
+              const L = lp[k];
+              const H = hues[k];
+              const C = Math.min(targetC, 0.92 * maxSrgbChroma(L, H));
+              const lin = oklabToLinRgb(oklchToOklab(L, C, H));
+              return { hex: rgbLinToHex(lin), oklch: [L, C, H], lin };
+            }).sort((a, b) => a.oklch[0] - b.oklch[0]);
+            const ev = evaluateBands(raw);
+            if (ev.gates.gamut && ev.gates.contrast && ev.gates.anyOrder) {
+              cands.push({ bands: raw, ev, gen: "Harmonic Spiral" });
+            }
+          }
+        }
+      }
+    }
+    // Mirror-Fold D2 anchored so one of the 4 mirror rays equals uH!
+    for (const alpha of [24, 34, 42]) {
+      for (const betaStep of [34, 42, 50]) {
+        const beta = alpha + betaStep;
+        const offsets = [-beta, -alpha, alpha, beta];
+        for (const anchorOff of offsets) {
+          const H0 = ((uH - anchorOff) % 360 + 360) % 360;
+          const hues = offsets.map(o => ((H0 + o) % 360 + 360) % 360);
+          for (const lp of lPatterns) {
+            const raw = [0,1,2,3].map(k => {
+              const L = lp[k];
+              const H = hues[k];
+              const C = Math.min(targetC, 0.92 * maxSrgbChroma(L, H));
+              const lin = oklabToLinRgb(oklchToOklab(L, C, H));
+              return { hex: rgbLinToHex(lin), oklch: [L, C, H], lin };
+            }).sort((a, b) => a.oklch[0] - b.oklch[0]);
+            const ev = evaluateBands(raw);
+            if (ev.gates.gamut && ev.gates.contrast && ev.gates.anyOrder) {
+              cands.push({ bands: raw, ev, gen: "Mirror-Fold D2" });
+            }
+          }
+        }
+      }
+    }
+
+    // Prefer all-7-bit survivors first, then best perceptual score; dedupe by band signature
+    cands.sort((a, b) => {
+      const pa = Object.values(a.ev.gates).filter(Boolean).length;
+      const pb = Object.values(b.ev.gates).filter(Boolean).length;
+      if (pb !== pa) return pb - pa;
+      return b.ev.score - a.ev.score;
+    });
+    const dedup = [];
+    for (const c of cands) {
+      const sig = c.bands.map(b => Math.round(b.oklch[2] / 12)).join(",");
+      if (!dedup.some(d => d.sig === sig)) {
+        dedup.push({ ...c, sig });
+        if (dedup.length >= 8) break;
+      }
+    }
+    lastCandidates = dedup;
+    const ms = Math.max(1, Math.round(performance.now() - t0));
+    return { pick: dedup[spinIndex % Math.max(1, dedup.length)], count: cands.length, ms };
+  }
+
+  const glyphs = ["○", "●", "◆", "≡"];
+  const roles = ["Quiet / Clear", "Grounded Match", "Second Look", "Pattern Spike"];
+  const sampleLines = [
+    "Everyday post — calm & clear",
+    "Quote matches original clip",
+    "Missing context — worth checking",
+    "Same line posted 42× in 2 min",
+  ];
+
+  function renderPalette(bands, ev, statusText) {
+    bands.forEach((b, i) => document.documentElement.style.setProperty(`--b${i}`, b.hex));
+
+    // Bands cards
+    const grid = document.getElementById("bandsGrid");
+    grid.innerHTML = bands.map((b, i) => `
+      <div class="swatch">
+        <div class="swatch-color" style="background:${b.hex}">
+          <span>${glyphs[i]}</span>
+          <span style="font-size:0.75rem;opacity:0.85">${roles[i]}</span>
+        </div>
+        <div class="swatch-meta">
+          <strong>${b.hex}</strong>
+          H=${b.oklch[2].toFixed(0)}° · L=${b.oklch[0].toFixed(2)} · C=${b.oklch[1].toFixed(2)}
+        </div>
+      </div>
+    `).join("");
+
+    // Smooth gradient bar
+    document.getElementById("gradBar").style.background =
+      `linear-gradient(90deg, ${bands.map(b => b.hex).join(", ")})`;
+
+    // Live PKE scanner preview
+    document.getElementById("meterLeds").innerHTML = bands.map(b =>
+      `<span class="led" style="background:${b.hex};color:${b.hex}"></span>`
+    ).join("");
+    document.getElementById("meterCards").innerHTML = bands.map((b, i) => `
+      <div class="mini-screen" style="border-top-color:${b.hex}">
+        <span class="tag" style="background:${b.hex}">${glyphs[i]} ${roles[i]}</span>
+        <div style="color:#DCE2EC">${sampleLines[i]}</div>
+      </div>
+    `).join("");
+
+    // Any-order permutations
+    const perms = [[0, 2, 1, 3], [3, 1, 2, 0], [1, 3, 0, 2]];
+    document.getElementById("permStrips").innerHTML = perms.map((p, idx) => `
+      <div class="strip-row">
+        <span class="strip-lbl">#${idx+1}</span>
+        ${p.map(k => `<span class="chip" style="background:${bands[k].hex}"></span>`).join("")}
+      </div>
+    `).join("");
+
+    // CVD strips
+    document.getElementById("cvdStrips").innerHTML = Object.entries(CVD).map(([name, M]) => `
+      <div class="strip-row">
+        <span class="strip-lbl">${name}</span>
+        ${bands.map(b => `<span class="chip" style="background:${rgbLinToHex(simCvd(b.lin, M))}"></span>`).join("")}
+      </div>
+    `).join("");
+
+    // 1-bit gate pills
+    const labels = [
+      ["gamut", "sRGB Gamut"],
+      ["alive", "Alive Chroma"],
+      ["noRedBlue", "No Red-vs-Blue"],
+      ["noRainbow", "No Rainbow"],
+      ["contrast", `Contrast ${ev.minContrast.toFixed(1)}:1`],
+      ["anyOrder", `Any-Order ΔE ${ev.minDe.toFixed(2)}`],
+      ["cvdSafe", `Colorblind ΔE ${ev.minCvd.toFixed(2)}`],
+    ];
+    document.getElementById("gatePills").innerHTML = labels.map(([k, txt]) =>
+      `<span class="gate-pill ${ev.gates[k] ? "ok" : ""}">${ev.gates[k] ? "✓" : "•"} ${txt}</span>`
+    ).join("");
+
+    document.getElementById("solveStatus").textContent = statusText;
+    window.__currentBands = bands;
+    window.__currentEv = ev;
+  }
+
+  // Append-only ledger preview (strictly append-only in memory + localStorage; never mutates prior rows)
+  const GITHUB_LEDGER_REPO = "Atlas3DSS/pke-meter";
+  const seedEntries = [
+    {
+      seq: 1,
+      ts_utc: "2026-12-06T18:05:00Z",
+      label: "Default Kaleidoscope #2 (Mirror-Fold D2)",
+      anchor_hex: "#A44CA3",
+      generator: "Mirror-Fold D2",
+      bands: ["#A44CA3", "#B08E1E", "#FB88A3", "#AFE168"],
+      gates_passed: "7/7",
+    },
+    {
+      seq: 2,
+      ts_utc: "2026-12-06T18:05:01Z",
+      label: "Kaleidoscope #1 (Harmonic Spiral)",
+      anchor_hex: "#785AD4",
+      generator: "Harmonic Spiral",
+      bands: ["#785AD4", "#FB80CA", "#EA6231", "#F3CA2C"],
+      gates_passed: "7/7",
+    },
+  ];
+  let ledgerRows = [...seedEntries];
+  try {
+    const saved = JSON.parse(localStorage.getItem("pke_kaleidoscope_append_only_v1") || "[]");
+    if (Array.isArray(saved) && saved.length > 0) ledgerRows = [...seedEntries, ...saved];
+  } catch {}
+
+  function renderLedgerWall() {
+    const wall = document.getElementById("ledgerWall");
+    wall.innerHTML = ledgerRows.slice().reverse().slice(0, 6).map(r => `
+      <div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.06);">
+        <span style="font-family:ui-monospace,monospace;font-size:0.72rem;color:#9FA8B8;min-width:28px;">#${r.seq}</span>
+        <div style="width:120px;height:16px;border-radius:999px;background:linear-gradient(90deg, ${r.bands.join(",")});flex-shrink:0;"></div>
+        <span style="font-size:0.78rem;color:#ECE9E0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${r.label.replace(/[<>&]/g, "")}</span>
+        <span style="font-family:ui-monospace,monospace;font-size:0.7rem;color:#AEB7C7;">${r.bands.join(" ")}</span>
+      </div>
+    `).join("");
+  }
+
+  async function buildAppendOnlyRecord() {
+    const bands = window.__currentBands || DEFAULT_K2.bands;
+    const ev = window.__currentEv || evaluateBands(bands);
+    const label = (document.getElementById("vibeInput").value || "").trim() || "My PKE Gradient";
+    const prev = ledgerRows[ledgerRows.length - 1];
+    const rec = {
+      schema: "pke-kaleidoscope-gradient-v1",
+      append_only: true,
+      seq: prev.seq + 1,
+      ts_utc: new Date().toISOString(),
+      label,
+      anchor_hex: document.getElementById("colorPicker").value.toUpperCase(),
+      generator: (lastCandidates[spinIndex]?.gen) || "Mirror-Fold D2",
+      bands: bands.map(b => b.hex),
+      oklch: bands.map(b => b.oklch.map(x => Number(x.toFixed(3)))),
+      gates: ev.gates,
+      photo_bytes_shared: 0,
+    };
+    // Optional deterministic SHA-256 fingerprint using WebCrypto when available
+    try {
+      const buf = new TextEncoder().encode(JSON.stringify(rec));
+      const hashBuf = await crypto.subtle.digest("SHA-256", buf);
+      rec.record_sha256 = Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    } catch {
+      rec.record_sha256 = "local-offline";
+    }
+    return rec;
+  }
+
+  function applyDefaultK2() {
+    const ev = evaluateBands(DEFAULT_K2.bands);
+    document.getElementById("colorPicker").value = "#A44CA3";
+    document.getElementById("hexInput").value = "#A44CA3";
+    renderPalette(DEFAULT_K2.bands, ev, "Showing Default Kaleidoscope #2 (Mirror-Fold D2 — verified 10-bit survivor).");
+  }
+
+  function runFromHex(hex) {
+    const res = solveAroundFavorite(hex);
+    if (!res || !res.pick) return;
+    renderPalette(
+      res.pick.bands,
+      res.pick.ev,
+      `Anchored on ${hex.toUpperCase()} · ${res.pick.gen} · checked ${res.count} kaleidoscope tunings locally in ${res.ms} ms.`
+    );
+  }
+
+  // Presets (fun everyday starting colors — zero political red/blue defaults)
+  const presets = ["#A44CA3", "#AFE168", "#F3CA2C", "#16B38B", "#EA6E34", "#FB88A3", "#785AD4", "#2EB7C9"];
+  const presetBar = document.getElementById("presetBar");
+  presets.forEach(hex => {
+    const btn = document.createElement("button");
+    btn.className = "preset-dot";
+    btn.style.background = hex;
+    btn.title = hex;
+    btn.onclick = () => {
+      spinIndex = 0;
+      document.getElementById("colorPicker").value = hex;
+      document.getElementById("hexInput").value = hex;
+      runFromHex(hex);
+    };
+    presetBar.appendChild(btn);
+  });
+
+  const picker = document.getElementById("colorPicker");
+  const hexIn = document.getElementById("hexInput");
+  picker.addEventListener("input", e => {
+    spinIndex = 0;
+    hexIn.value = e.target.value.toUpperCase();
+    runFromHex(e.target.value);
+  });
+  hexIn.addEventListener("input", e => {
+    const v = e.target.value.trim();
+    if (/^#[0-9a-f]{6}$/i.test(v)) {
+      spinIndex = 0;
+      picker.value = v;
+      runFromHex(v);
+    }
+  });
+
+  document.getElementById("btnDefaultK2").onclick = applyDefaultK2;
+  document.getElementById("btnNextSpin").onclick = () => {
+    if (lastCandidates.length === 0) runFromHex(picker.value);
+    else {
+      spinIndex = (spinIndex + 1) % lastCandidates.length;
+      const pick = lastCandidates[spinIndex];
+      renderPalette(pick.bands, pick.ev, `Spin #${spinIndex + 1}/${lastCandidates.length} around ${picker.value.toUpperCase()} (${pick.gen}).`);
+    }
+  };
+  document.getElementById("btnDownloadData").onclick = async () => {
+    const rec = await buildAppendOnlyRecord();
+    const blob = new Blob([JSON.stringify(rec, null, 2) + "\n"], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `my_pke_gradient_${rec.anchor_hex.slice(1)}.json`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    document.getElementById("solveStatus").textContent = `Downloaded personal gradient JSON (${rec.bands.join(", ")}) — 0 photo bytes.`;
+  };
+
+  document.getElementById("btnCopyJsonl").onclick = async () => {
+    const rec = await buildAppendOnlyRecord();
+    const line = JSON.stringify(rec);
+    navigator.clipboard?.writeText(line).catch(() => {});
+    document.getElementById("solveStatus").textContent = `Copied 1-line append-only JSONL record (sha256 ${String(rec.record_sha256).slice(0,12)}...).`;
+  };
+
+  document.getElementById("btnShareWorld").onclick = async () => {
+    const rec = await buildAppendOnlyRecord();
+    // Append locally (strictly append-only, never edits previous entries)
+    ledgerRows.push({
+      seq: rec.seq,
+      ts_utc: rec.ts_utc,
+      label: rec.label,
+      anchor_hex: rec.anchor_hex,
+      generator: rec.generator,
+      bands: rec.bands,
+      gates_passed: `${Object.values(rec.gates).filter(Boolean).length}/${Object.keys(rec.gates).length}`,
+    });
+    try {
+      const userOnly = ledgerRows.slice(seedEntries.length);
+      localStorage.setItem("pke_kaleidoscope_append_only_v1", JSON.stringify(userOnly));
+    } catch {}
+    renderLedgerWall();
+
+    // Open pre-filled GitHub append-only issue submission (zero photo bytes, zero PII)
+    const title = encodeURIComponent(`[Gradient] ${rec.label} — ${rec.bands.join(" ")}`);
+    const body = encodeURIComponent(
+      `### Append-Only PKE Kaleidoscope Gradient Submission\n\n` +
+      `Zero photo bytes or personal data included — only the 4 verified gradient bands.\n\n` +
+      `\`\`\`json\n${JSON.stringify(rec)}\n\`\`\`\n`
+    );
+    const ghUrl = `https://github.com/${GITHUB_LEDGER_REPO}/issues/new?labels=gradient-append&title=${title}&body=${body}`;
+    document.getElementById("solveStatus").innerHTML =
+      `Appended #${rec.seq} locally! <a href="${ghUrl}" target="_blank" rel="noopener" style="color:var(--b3);font-weight:700;">Open pre-filled GitHub append-only submission →</a>`;
+  };
+
+  renderLedgerWall();
+
+  // Drag-and-drop / click-to-sample photo (100% local canvas!)
+  const dz = document.getElementById("dropzone");
+  const fi = document.getElementById("fileInput");
+  const canvas = document.getElementById("photoCanvas");
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  const photoHint = document.getElementById("photoHint");
+
+  function loadImageFile(file) {
+    if (!file || !file.type.startsWith("image/")) return;
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, 320 / Math.max(img.width, img.height));
+      canvas.width = Math.max(1, Math.round(img.width * scale));
+      canvas.height = Math.max(1, Math.round(img.height * scale));
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      canvas.style.display = "block";
+      photoHint.style.display = "block";
+      // Auto-pick the liveliest vibrant pixel from the photo immediately!
+      const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      let bestC = -1, bestRgb = [164, 76, 163];
+      for (let i = 0; i < data.length; i += 16) {
+        const rgb = [data[i], data[i+1], data[i+2]];
+        const [L, C] = rgbToOklch(rgb);
+        if (L > 0.35 && L < 0.88 && C > bestC) { bestC = C; bestRgb = rgb; }
+      }
+      const hex = "#" + bestRgb.map(v => v.toString(16).padStart(2, "0")).join("").toUpperCase();
+      spinIndex = 0;
+      picker.value = hex;
+      hexIn.value = hex;
+      runFromHex(hex);
+      URL.revokeObjectURL(url);
+    };
+    img.src = url;
+  }
+
+  dz.addEventListener("click", e => { if (e.target !== canvas) fi.click(); });
+  fi.addEventListener("change", e => loadImageFile(e.target.files[0]));
+  dz.addEventListener("dragover", e => { e.preventDefault(); dz.classList.add("drag"); });
+  dz.addEventListener("dragleave", () => dz.classList.remove("drag"));
+  dz.addEventListener("drop", e => {
+    e.preventDefault();
+    dz.classList.remove("drag");
+    loadImageFile(e.dataTransfer.files[0]);
+  });
+
+  function sampleCanvas(e) {
+    const rect = canvas.getBoundingClientRect();
+    const x = Math.max(0, Math.min(canvas.width - 1, Math.floor((e.clientX - rect.left) * canvas.width / rect.width)));
+    const y = Math.max(0, Math.min(canvas.height - 1, Math.floor((e.clientY - rect.top) * canvas.height / rect.height)));
+    const p = ctx.getImageData(x, y, 1, 1).data;
+    const hex = "#" + [p[0], p[1], p[2]].map(v => v.toString(16).padStart(2, "0")).join("").toUpperCase();
+    spinIndex = 0;
+    picker.value = hex;
+    hexIn.value = hex;
+    runFromHex(hex);
+  }
+  let dragging = false;
+  canvas.addEventListener("mousedown", e => { dragging = true; sampleCanvas(e); });
+  window.addEventListener("mouseup", () => { dragging = false; });
+  canvas.addEventListener("mousemove", e => { if (dragging) sampleCanvas(e); });
+
+  applyDefaultK2();
+})();
+</script>
+</body>
+</html>

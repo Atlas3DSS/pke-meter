@@ -1,0 +1,222 @@
+{
+  "palette": {
+    "name": "Kaleidoscope #2 [Mirror-Fold D2]",
+    "bg": "#F9F6EF",
+    "chassis": "#15181F",
+    "bands": {
+      "plum":   { "hex": "#A44CA3", "fg": "#FFFFFF", "glyph": "○", "label": "Quiet / Real", "pos": 9 },
+      "rose":   { "hex": "#FB88A3", "fg": "#15181F", "glyph": "◆", "label": "Second Look",  "pos": 36 },
+      "ochre":  { "hex": "#B08E1E", "fg": "#15181F", "glyph": "≡", "label": "Wave Spike",   "pos": 67 },
+      "meadow": { "hex": "#AFE168", "fg": "#15181F", "glyph": "●", "label": "Clear Match",  "pos": 92 }
+    }
+  },
+  "episodes": {
+    "ep01": {
+      "id": "ep01",
+      "filename": "ep01_what_it_does.mp4",
+      "epTag": "EPISODE 01 OF 03",
+      "title": "What Is This Little Scanner?",
+      "subtitle": "Pick any category. See a clear color at a glance.",
+      "duration": 74.0,
+      "nextTitle": "EPISODE 02 · NO BLACK BOX — SEE EVERY LIGHT",
+      "captions": [
+        { "start": 0.6,  "end": 4.6,  "accent": "#AFE168", "text": "We built this little scanner because we couldn't tell anymore either." },
+        { "start": 4.8,  "end": 9.4,  "accent": "#FB88A3", "text": "Feeds move in seconds — and nobody wants a bossy black box telling them what to think." },
+        { "start": 9.6,  "end": 15.6, "accent": "#AFE168", "text": "So plug in any category you care about, let posts glide through, and see a clear color." },
+        { "start": 16.0, "end": 22.8, "accent": "#A44CA3", "text": "Not just for sketchy stuff! Plug in Recipes & How-To to sort clear steps from endless fluff." },
+        { "start": 23.0, "end": 28.8, "accent": "#AFE168", "text": "Exact amounts, real cook times, zero filler — five lights click on and the screen glows clear." },
+        { "start": 29.2, "end": 35.6, "accent": "#AFE168", "text": "Swap to Quote & Source. It checks the actual linked page — no guessing, just what's really there." },
+        { "start": 35.8, "end": 41.2, "accent": "#B08E1E", "text": "Those words aren't on the linked page at all. Plain observation, right on the screen." },
+        { "start": 41.6, "end": 48.0, "accent": "#B08E1E", "text": "Swap to Crowd vs. Copy-Paste. Forty-one word-for-word copies in ninety seconds? Spotted right away." },
+        { "start": 48.2, "end": 53.6, "accent": "#A44CA3", "text": "And it only checks the single card on the belt — never stamps a label on people or outlets." },
+        { "start": 54.0, "end": 60.2, "accent": "#FB88A3", "text": "Watch Calm vs. Ragebait: one rushed anger hook from @metro_notes gets a gentle Second Look..." },
+        { "start": 60.4, "end": 66.2, "accent": "#AFE168", "text": "...while the very next post from that same feed is a calm breakdown — checked fresh!" },
+        { "start": 66.6, "end": 73.4, "accent": "#AFE168", "text": "Any category you plug in. Clear lights, plain English, zero preaching. Next: peek inside the window." }
+      ],
+      "segments": [
+        {
+          "start": 15.8, "end": 29.0,
+          "cart": { "name": "Recipe & How-To", "short": "○ RECIPE & HOW-TO", "color": "#A44CA3", "fg": "#FFFFFF", "idx": 1 },
+          "card": {
+            "handle": "@sunday_skillet", "avatar": "SS", "time": "Quick Dinner",
+            "text": "Crispy Garlic Noodles — Boil 6 min, sizzle 4 cloves in 2 tbsp oil on med-low 90 sec, toss with soy & pasta water.",
+            "source": "5 ingredients · Clear times",
+            "band": "meadow", "curvePos": 92,
+            "headline": "Clear steps & real timings",
+            "chips": ["● Exact amounts & heat", "● Real cook times given", "○ Zero filler up front"],
+            "lights": [
+              { "text": "Exact ingredient amounts listed", "kind": "meadow" },
+              { "text": "Real cook times per step", "kind": "meadow" },
+              { "text": "Stove heat clearly named", "kind": "meadow" },
+              { "text": "Clear step-by-step order", "kind": "meadow" },
+              { "text": "Zero long story before step 1", "kind": "plum" }
+            ]
+          },
+          "arriveEnd": 17.5, "lightStart": 17.9, "lightStep": 0.65, "resultAt": 21.6, "leaveStart": 27.6
+        },
+        {
+          "start": 29.0, "end": 41.4,
+          "cart": { "name": "Quote & Source", "short": "● QUOTE & SOURCE", "color": "#AFE168", "fg": "#15181F", "idx": 0 },
+          "card": {
+            "handle": "@skywatch_feed", "avatar": "SW", "time": "2:40 PM",
+            "text": "“Next Tuesday will have 25 hours because of a confirmed solar pause.”",
+            "source": "Linked: Solar Update Page",
+            "band": "ochre", "curvePos": 68,
+            "headline": "Quote does not match linked page",
+            "chips": ["≡ Words not on linked page", "≡ Page covers routine sunspots"],
+            "lights": [
+              { "text": "Link opens a real web page", "kind": "meadow" },
+              { "text": "Quote not found on page", "kind": "ochre" },
+              { "text": "Nothing about 25 hours", "kind": "ochre" },
+              { "text": "No matching clip or transcript", "kind": "ochre" },
+              { "text": "Direct 1-to-1 link mismatch", "kind": "ochre" }
+            ]
+          },
+          "arriveEnd": 30.8, "lightStart": 31.2, "lightStep": 0.62, "resultAt": 34.7, "leaveStart": 40.0
+        },
+        {
+          "start": 41.4, "end": 53.8,
+          "cart": { "name": "Crowd vs. Copy-Paste", "short": "≡ CROWD VS. WAVE", "color": "#B08E1E", "fg": "#15181F", "idx": 2 },
+          "card": {
+            "handle": "Blender Thread", "avatar": "41", "time": "41 replies · 90s",
+            "text": "“Best blender I ever owned changed my mornings 10/10 must grab today!!”  (×41 identical replies)",
+            "source": "41 identical posts in 90 sec",
+            "band": "ochre", "curvePos": 70,
+            "headline": "Same phrase posted 41 times in 90 sec",
+            "chips": ["≡ 41 word-for-word copies", "≡ Landed in a 90-sec burst", "○ Never labels people"],
+            "lights": [
+              { "text": "Exact same sentence ×41", "kind": "ochre" },
+              { "text": "All 41 landed in 90 seconds", "kind": "ochre" },
+              { "text": "Same punctuation quirk", "kind": "ochre" },
+              { "text": "Ignores surrounding replies", "kind": "rose" },
+              { "text": "Notes pattern — no person tag", "kind": "plum" }
+            ]
+          },
+          "arriveEnd": 43.2, "lightStart": 43.6, "lightStep": 0.62, "resultAt": 47.1, "leaveStart": 52.4
+        },
+        {
+          "start": 53.8, "end": 60.2,
+          "cart": { "name": "Calm vs. Ragebait", "short": "◆ CALM VS. BAIT", "color": "#FB88A3", "fg": "#15181F", "idx": 3 },
+          "card": {
+            "handle": "@metro_notes", "avatar": "MN", "time": "5:45 PM",
+            "text": "“THEY DON'T WANT YOU TO SEE THIS!! Everybody is FURIOUS — share before it's erased!!”",
+            "source": "Zero details · All-caps hook",
+            "band": "rose", "curvePos": 37,
+            "headline": "Built-to-make-you-mad hook",
+            "chips": ["◆ ‘Share before erased’ push", "≡ No details linked", "○ Same feed checked fresh"],
+            "lights": [
+              { "text": "‘Share before erased’ hook", "kind": "rose" },
+              { "text": "All-caps anger framing", "kind": "rose" },
+              { "text": "No concrete details linked", "kind": "ochre" },
+              { "text": "Pokes anger, not facts", "kind": "rose" },
+              { "text": "This card only — no account tag", "kind": "plum" }
+            ]
+          },
+          "arriveEnd": 54.9, "lightStart": 55.1, "lightStep": 0.34, "resultAt": 57.1, "leaveStart": 59.3
+        },
+        {
+          "start": 60.2, "end": 66.8,
+          "cart": { "name": "Calm vs. Ragebait", "short": "◆ CALM VS. BAIT", "color": "#FB88A3", "fg": "#15181F", "idx": 3 },
+          "card": {
+            "handle": "@metro_notes", "avatar": "MN", "time": "8:20 AM",
+            "text": "Bus Route 14 adds a 10-min loop past the library Monday. Early riders gain 4 min; late riders wait 3 min.",
+            "source": "Links official bus schedule",
+            "band": "meadow", "curvePos": 93,
+            "headline": "Calm, grounded breakdown",
+            "chips": ["● Shows both trade-offs", "● Links actual schedule", "○ Same feed, fresh check!"],
+            "lights": [
+              { "text": "Concrete times & numbers", "kind": "meadow" },
+              { "text": "Mentions both trade-offs", "kind": "meadow" },
+              { "text": "Links official bus schedule", "kind": "meadow" },
+              { "text": "Plain, steady wording", "kind": "plum" },
+              { "text": "Checked fresh on its own!", "kind": "plum" }
+            ]
+          },
+          "arriveEnd": 61.3, "lightStart": 61.5, "lightStep": 0.34, "resultAt": 63.5, "leaveStart": 65.9
+        }
+      ],
+      "audio": {
+        "beltRanges": [[15.8, 17.5], [27.6, 30.8], [40.0, 43.2], [52.4, 54.9], [59.3, 61.3], [65.9, 67.2]],
+        "cartSnaps": [15.85, 29.05, 41.45, 53.85],
+        "ticks": [
+          [17.9, 0], [18.55, 1], [19.2, 2], [19.85, 3], [20.5, 4],
+          [31.2, 0], [31.82, 1], [32.44, 2], [33.06, 3], [33.68, 4],
+          [43.6, 0], [44.22, 1], [44.84, 2], [45.46, 3], [46.08, 4],
+          [55.1, 0], [55.44, 1], [55.78, 2], [56.12, 3], [56.46, 4],
+          [61.5, 0], [61.84, 1], [62.18, 2], [62.52, 3], [62.86, 4]
+        ],
+        "chimes": [
+          [21.6, "meadow"], [34.7, "ochre"], [47.1, "ochre"], [57.1, "rose"], [63.5, "meadow"], [68.5, "plum"]
+        ]
+      }
+    },
+
+    "ep02": {
+      "id": "ep02",
+      "filename": "ep02_no_black_box.mp4",
+      "epTag": "EPISODE 02 OF 03",
+      "title": "No Black Box — See Every Light",
+      "subtitle": "Zoom right inside the glass window. No mystery scores.",
+      "duration": 72.0,
+      "nextTitle": "EPISODE 03 · GOT IT WRONG? TELL US.",
+      "captions": [
+        { "start": 0.6,  "end": 4.4,  "accent": "#FB88A3", "text": "Ever see a mystery badge online and think: 'Wait… why did it say that?'" },
+        { "start": 4.6,  "end": 9.4,  "accent": "#AFE168", "text": "Most tools hide behind a closed lid. This little scanner has a clear glass window." },
+        { "start": 9.8,  "end": 16.4, "accent": "#FB88A3", "text": "Let's zoom right into the window as a sourdough quote card glides underneath." },
+        { "start": 16.8, "end": 22.0, "accent": "#AFE168", "text": "Light 1 clicks on: the link actually opens the real bakery video." },
+        { "start": 22.4, "end": 27.6, "accent": "#AFE168", "text": "Light 2 clicks on: it really is the same head baker speaking in that clip." },
+        { "start": 28.0, "end": 33.4, "accent": "#FB88A3", "text": "Light 3 spots something: the short clip cuts off right in the middle of the sentence." },
+        { "start": 33.8, "end": 39.4, "accent": "#FB88A3", "text": "Light 4 reads what got clipped out: ‘…if you slice it while it's still steaming hot!’" },
+        { "start": 39.8, "end": 45.6, "accent": "#A44CA3", "text": "Light 5 keeps it fair: checks this single card only — zero blanket tag on @town_bulletin." },
+        { "start": 46.2, "end": 53.0, "accent": "#FB88A3", "text": "Zoom back out: the screen glows Blossom-Rose for Second Look — NOT a bossy 'FAKE' stamp." },
+        { "start": 53.2, "end": 58.6, "accent": "#AFE168", "text": "No 'Good Outlet / Bad Outlet' labels either. Labeling who posted puts everybody on the defensive." },
+        { "start": 59.0, "end": 65.2, "accent": "#A44CA3", "text": "Pick your own colors too — point at a favorite shade or drop any photo. Nothing forced." },
+        { "start": 65.6, "end": 71.4, "accent": "#AFE168", "text": "Every light in plain English. You see what it saw, and you stay in charge." }
+      ],
+      "audio": {
+        "beltRanges": [[8.2, 11.4]],
+        "cartSnaps": [10.0],
+        "ticks": [
+          [17.0, 0], [22.6, 1], [28.2, 2], [34.0, 3], [40.0, 4]
+        ],
+        "chimes": [
+          [47.2, "rose"], [59.6, "plum"], [66.5, "meadow"]
+        ]
+      }
+    },
+
+    "ep03": {
+      "id": "ep03",
+      "filename": "ep03_tell_us_when_wrong.mp4",
+      "epTag": "EPISODE 03 OF 03",
+      "title": "Got It Wrong? Tell Us.",
+      "subtitle": "Inside jokes happen. Flip your screen & log the fix openly.",
+      "duration": 73.0,
+      "nextTitle": "TRY IT LIVE · OPEN index.html IN YOUR BROWSER",
+      "captions": [
+        { "start": 0.6,  "end": 4.4,  "accent": "#B08E1E", "text": "No scanner gets every human moment right — especially a neighborhood inside joke." },
+        { "start": 4.6,  "end": 9.4,  "accent": "#FB88A3", "text": "So instead of pretending it's perfect, we put a big honest button right on the front." },
+        { "start": 9.8,  "end": 16.4, "accent": "#B08E1E", "text": "Watch: 34 concertgoers all reply ‘PLAY FREE BIRD ON THE ACCORDION!!’ to their local band." },
+        { "start": 16.6, "end": 23.4, "accent": "#B08E1E", "text": "At first glance, the lights spot 34 matching phrases in two minutes — looks like a copy-paste wave!" },
+        { "start": 23.8, "end": 29.8, "accent": "#FB88A3", "text": "You know that running gag. Hit ‘Think it got this wrong? Tell us!’ right below the screen." },
+        { "start": 30.0, "end": 35.6, "accent": "#A44CA3", "text": "Tap ‘Fan inside joke — real crowd’ and drop a quick plain-English note." },
+        { "start": 36.0, "end": 43.2, "accent": "#A44CA3", "text": "Boom — your screen flips immediately to Orchid-Plum, and Fix #042 lands in the Open Fix Log." },
+        { "start": 43.6, "end": 50.2, "accent": "#AFE168", "text": "No secret back room. Everybody can read the open receipt and see why the card flipped." },
+        { "start": 50.6, "end": 57.6, "accent": "#AFE168", "text": "A gentle pulse tunes the scanner openly — checking thread context without ever labeling people." },
+        { "start": 58.0, "end": 64.4, "accent": "#FB88A3", "text": "Every fix makes the scanner sharper for the whole neighborhood — built with people, not over them." },
+        { "start": 64.8, "end": 72.4, "accent": "#AFE168", "text": "Open lights. Any category. Honest fixes. Try the live scanner yourself!" }
+      ],
+      "audio": {
+        "beltRanges": [[9.6, 12.2]],
+        "cartSnaps": [9.8],
+        "ticks": [
+          [13.0, 0], [13.7, 1], [14.4, 2], [15.1, 3], [15.8, 4],
+          [26.2, 2], [31.5, 3], [52.6, 4]
+        ],
+        "chimes": [
+          [17.2, "ochre"], [36.2, "plum"], [54.2, "meadow"], [66.5, "meadow"]
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+name: Verify Append-Only Ledgers & Cartridges
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify cartridges, ledgers, zero-leak hygiene, and append-only invariant
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            python3 -I scripts/verify_append_only.py --base-ref "origin/${{ github.base_ref }}"
+          else
+            python3 -I scripts/verify_append_only.py
+          fi

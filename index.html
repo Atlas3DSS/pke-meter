@@ -1,0 +1,2511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PKE-01 Pocket Scanner — Open Check-Lights for Everyday Feeds</title>
+<style>
+  :root {
+    /* Studio Workshop Contrast: Warm Ivory Desk + Rich Charcoal-Slate Instrument */
+    --bg: #F9F6EF;
+    --bg-dot: #E4DDD0;
+    --surface: #FFFFFF;
+    --surface-soft: #F3EFE6;
+    --border-soft: #DFD8CA;
+    --chassis: #15181F;
+    --chassis-mid: #1E222C;
+    --chassis-edge: #323847;
+    --ink: #15181F;
+    --ink-muted: #555C6B;
+    --brass: #DFB968;
+
+    /* Kaleidoscope #2 [Mirror-Fold D2] — Default Live Scanner Bands
+       #A44CA3 (Orchid-Plum ○) -> #FB88A3 (Blossom-Rose ◆) -> #B08E1E (Burnished-Gold ≡) -> #AFE168 (Spring-Meadow ●)
+       Zero Red-vs-Blue, Zero Rainbow, Zero Sad-Beige, Harmonizes in Any Order */
+    --plum: #A44CA3;
+    --plum-soft: #F6EAF6;
+    --plum-fg: #FFFFFF;
+
+    --rose: #FB88A3;
+    --rose-soft: #FFECF1;
+    --rose-fg: #15181F;
+
+    --ochre: #B08E1E;
+    --ochre-soft: #FBF4D9;
+    --ochre-fg: #15181F;
+
+    --meadow: #AFE168;
+    --meadow-soft: #F0FAE0;
+    --meadow-fg: #15181F;
+
+    --standby: #8991A3;
+    --standby-fg: #15181F;
+
+    --curve-grad: linear-gradient(90deg, #A44CA3 0%, #FB88A3 34%, #B08E1E 67%, #AFE168 100%);
+
+    --radius-lg: 20px;
+    --radius-md: 14px;
+    --font-display: "Noto Sans Display", "Noto Sans", system-ui, -apple-system, sans-serif;
+    --font-body: "Noto Sans", system-ui, -apple-system, sans-serif;
+    --font-mono: "DejaVu Sans Mono", ui-monospace, SFMono-Regular, monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(circle at 20% 0%, rgba(255, 255, 255, 0.96), transparent 55%),
+      radial-gradient(var(--bg-dot) 1.25px, transparent 1.25px);
+    background-size: 100% 100%, 22px 22px;
+    color: var(--ink);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    padding: 16px 22px 28px;
+  }
+
+  .studio-shell {
+    max-width: 1340px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* ── Top Studio Header ── */
+  .studio-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    background: var(--surface);
+    border: 1.5px solid var(--border-soft);
+    border-radius: var(--radius-lg);
+    padding: 12px 18px;
+    box-shadow: 0 8px 24px rgba(21, 24, 31, 0.07);
+  }
+
+  .brand-block {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+  }
+
+  .brand-badge {
+    width: 46px;
+    height: 46px;
+    border-radius: 13px;
+    background: var(--chassis);
+    border: 2px solid var(--meadow);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 14px rgba(21, 24, 31, 0.25);
+    flex-shrink: 0;
+  }
+
+  .brand-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 19.5px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex-wrap: wrap;
+  }
+
+  .model-tag {
+    font-family: var(--font-mono);
+    font-size: 10.2px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: var(--chassis);
+    color: var(--meadow);
+  }
+
+  .brand-sub {
+    margin: 2px 0 0;
+    font-size: 13px;
+    color: var(--ink-muted);
+  }
+
+  .header-pills {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex-wrap: wrap;
+  }
+
+  .fairness-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: var(--chassis);
+    color: #F9F6EF;
+    border: 1.5px solid #323847;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .fairness-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--meadow);
+    box-shadow: 0 0 9px rgba(175, 225, 104, 0.9);
+  }
+
+  .color-picker-link {
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 13px;
+    border-radius: 999px;
+    background: var(--surface-soft);
+    border: 1.5px solid #CFC6B6;
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 700;
+    transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+  }
+  .color-picker-link:hover {
+    background: #FFFFFF;
+    border-color: var(--plum);
+    transform: translateY(-1px);
+  }
+
+  .mini-swatches {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .mini-swatches i {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    border: 1px solid rgba(21,24,31,0.22);
+  }
+
+  .sound-btn {
+    appearance: none;
+    border: 1.5px solid var(--border-soft);
+    background: var(--surface-soft);
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 7px 13px;
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+  }
+  .sound-btn:hover { background: #EAE4D7; border-color: var(--plum); }
+  .sound-btn[aria-pressed="true"] {
+    background: var(--plum);
+    color: #FFFFFF;
+    border-color: var(--plum);
+  }
+
+  /* ── Cartridge Selector Shelf ── */
+  .cartridge-shelf {
+    background: var(--surface);
+    border: 1.5px solid var(--border-soft);
+    border-radius: var(--radius-lg);
+    padding: 11px 16px 13px;
+    box-shadow: 0 6px 18px rgba(21, 24, 31, 0.06);
+  }
+
+  .shelf-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 9px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .shelf-label {
+    font-size: 11.6px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
+  }
+
+  .shelf-hint {
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+
+  .cartridge-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 11px;
+  }
+
+  .cartridge-btn {
+    appearance: none;
+    position: relative;
+    text-align: left;
+    background: var(--surface-soft);
+    border: 1.5px solid #DBD3C4;
+    border-radius: 13px;
+    padding: 13px 13px 10px;
+    cursor: pointer;
+    font-family: var(--font-body);
+    color: var(--ink);
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, background 0.18s ease;
+    box-shadow: 0 3px 0 #CFC7B7;
+    overflow: hidden;
+  }
+
+  .cartridge-btn::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 6px;
+    background: var(--cart-color, var(--meadow));
+  }
+
+  .cartridge-btn:hover {
+    transform: translateY(-2px);
+    background: #FFFFFF;
+    box-shadow: 0 6px 14px rgba(21, 24, 31, 0.1), 0 3px 0 #C4BAAA;
+  }
+
+  .cartridge-btn.active {
+    background: var(--chassis);
+    color: #F9F6EF;
+    border-color: var(--chassis);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px rgba(21, 24, 31, 0.28), 0 0 0 2.5px var(--cart-color, var(--meadow));
+  }
+
+  .cart-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 2px;
+    margin-bottom: 4px;
+    gap: 6px;
+  }
+
+  .cart-name {
+    font-family: var(--font-display);
+    font-size: 14.3px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .cart-glyph {
+    font-size: 13px;
+    color: var(--cart-color, var(--meadow));
+    font-weight: 900;
+  }
+
+  .cart-slot-pill {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: rgba(21, 24, 31, 0.09);
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  .cartridge-btn.active .cart-slot-pill {
+    background: var(--cart-color, var(--meadow));
+    color: var(--cart-pill-ink, #15181F);
+  }
+
+  .cart-desc {
+    font-size: 11.7px;
+    line-height: 1.35;
+    color: var(--ink-muted);
+  }
+
+  .cartridge-btn.active .cart-desc {
+    color: #C7CDD9;
+  }
+
+  /* ── Main Workbench Grid ── */
+  .workbench {
+    display: grid;
+    grid-template-columns: minmax(0, 1.42fr) minmax(380px, 0.98fr);
+    gap: 15px;
+    align-items: start;
+  }
+
+  /* ── Left: Conveyor & Scanner Stage ── */
+  .stage-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border-soft);
+    border-radius: var(--radius-lg);
+    padding: 14px 16px;
+    box-shadow: 0 10px 28px rgba(21, 24, 31, 0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .stage-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .stage-title-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .live-led {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--meadow);
+    box-shadow: 0 0 10px rgba(175, 225, 104, 0.95);
+    transition: background 0.25s ease, box-shadow 0.25s ease;
+  }
+  .live-led.paused {
+    background: var(--rose);
+    box-shadow: 0 0 8px rgba(251, 136, 163, 0.85);
+  }
+
+  .stage-status {
+    font-size: 13.4px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .stage-note {
+    font-size: 11.7px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    background: var(--surface-soft);
+    padding: 4px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border-soft);
+  }
+
+  /* Visual Conveyor Stage */
+  .conveyor-stage {
+    position: relative;
+    width: 100%;
+    height: 432px;
+    border-radius: 16px;
+    background: linear-gradient(180deg, #FCFBF7 0%, #F4EFE5 74%, #EAE2D3 100%);
+    border: 1.5px solid #DED6C7;
+    overflow: hidden;
+    box-shadow: inset 0 2px 10px rgba(21, 24, 31, 0.05);
+  }
+
+  .conveyor-svg, .arch-foreground-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
+  }
+
+  /* Moving Post Cards Layer */
+  .cards-layer {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 226px;
+    height: 142px;
+    pointer-events: none;
+  }
+
+  .belt-card {
+    position: absolute;
+    top: 0;
+    width: 344px;
+    background: #FFFFFF;
+    border: 2.2px solid #D7CFC0;
+    border-radius: 14px;
+    padding: 11px 14px 10px;
+    box-shadow: 0 10px 22px rgba(21, 24, 31, 0.14), 0 2px 0 #CBC2B2;
+    transform: translate(-50%, 0);
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    pointer-events: auto;
+    cursor: pointer;
+  }
+
+  .belt-card.is-active {
+    border-color: var(--active-border, var(--meadow));
+    box-shadow: 0 12px 28px rgba(21, 24, 31, 0.18), 0 0 0 3px var(--active-ring, rgba(175,225,104,0.38));
+  }
+
+  .belt-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .belt-card-handle {
+    font-size: 11.2px;
+    font-weight: 700;
+    color: #383E4D;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .handle-avatar {
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    background: var(--chassis);
+    color: #F9F6EF;
+    font-size: 9.4px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .belt-card-stamp {
+    font-size: 10.4px;
+    font-weight: 800;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--stamp-bg, #ECEFF4);
+    color: var(--stamp-fg, #2A303E);
+    white-space: nowrap;
+  }
+
+  .belt-card-body {
+    font-size: 12.6px;
+    line-height: 1.38;
+    color: var(--ink);
+    margin: 0 0 8px;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .belt-card-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 10.8px;
+    color: var(--ink-muted);
+    border-top: 1px dashed #DFD8CA;
+    padding-top: 6px;
+  }
+
+  .belt-card-source {
+    font-weight: 700;
+    color: #363C4B;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Peek Window Live Callout Pill directly below arch */
+  .peek-caption-bar {
+    position: absolute;
+    left: 50%;
+    top: 190px;
+    transform: translateX(-50%);
+    background: rgba(21, 24, 31, 0.96);
+    color: #F9F6EF;
+    padding: 4.5px 14px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    border: 1.8px solid var(--peek-border, var(--meadow));
+    box-shadow: 0 5px 16px rgba(15, 18, 24, 0.32);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  /* Transport Controls */
+  .transport-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    background: var(--surface-soft);
+    border: 1px solid var(--border-soft);
+    border-radius: 13px;
+    padding: 9px 12px;
+  }
+
+  .transport-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .hw-btn {
+    appearance: none;
+    border: 1.5px solid #CCC3B2;
+    background: #FFFFFF;
+    color: var(--ink);
+    border-radius: 10px;
+    padding: 7px 13px;
+    font-family: var(--font-body);
+    font-size: 12.3px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 2px 0 #C7BEB0;
+    transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .hw-btn:hover { border-color: var(--chassis); background: #FCFBF8; }
+  .hw-btn:active { transform: translateY(1px); box-shadow: 0 1px 0 #C7BEB0; }
+  .hw-btn.primary {
+    background: var(--chassis);
+    color: #F9F6EF;
+    border-color: var(--chassis);
+    box-shadow: 0 2px 0 #090A0E;
+  }
+  .hw-btn.primary:hover { background: var(--chassis-mid); }
+
+  .speed-segmented {
+    display: inline-flex;
+    background: #E2DACB;
+    padding: 3px;
+    border-radius: 10px;
+    gap: 2px;
+  }
+
+  .speed-opt {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: #4A5060;
+    font-family: var(--font-mono);
+    font-size: 11.4px;
+    font-weight: 700;
+    padding: 5px 9px;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  .speed-opt.active {
+    background: #FFFFFF;
+    color: var(--ink);
+    box-shadow: 0 1px 3px rgba(21, 24, 31, 0.16);
+  }
+
+  .queue-dots {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-muted);
+  }
+
+  .q-dot {
+    appearance: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    border: 1.5px solid #CCC3B2;
+    background: #FFFFFF;
+    color: var(--ink-muted);
+    font-family: var(--font-mono);
+    font-size: 11.4px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .q-dot.active {
+    background: var(--chassis);
+    color: #F9F6EF;
+    border-color: var(--chassis);
+  }
+
+  /* ── Right Console: Dark Instrument Display (#15181F) + Kaleidoscope #2 Curve + Fix Log ── */
+  .console-col {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+  }
+
+  .screen-housing {
+    background: var(--chassis);
+    border: 2px solid var(--chassis-edge);
+    border-radius: var(--radius-lg);
+    padding: 14px;
+    box-shadow: 0 16px 36px rgba(21, 24, 31, 0.30), inset 0 1px 0 rgba(255,255,255,0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+
+  .screen-bezel-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 10.2px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #A2AAB9;
+    padding: 0 3px;
+  }
+
+  /* Smooth Kaleidoscope #2 Gradient Bar (#A44CA3 -> #FB88A3 -> #B08E1E -> #AFE168) */
+  .curve-meter {
+    background: #0E1016;
+    border: 1.5px solid #2A303E;
+    border-radius: 12px;
+    padding: 9px 12px 9px;
+  }
+
+  .curve-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #C7CEDC;
+    margin-bottom: 8px;
+  }
+
+  .curve-track-wrap {
+    position: relative;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+
+  .curve-track {
+    width: 100%;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--curve-grad);
+    box-shadow: 0 0 16px rgba(175, 225, 104, 0.22), inset 0 1px 1px rgba(255,255,255,0.32);
+  }
+
+  .curve-needle {
+    position: absolute;
+    top: 50%;
+    left: 12%;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    border: 3.5px solid var(--needle-color, #AFE168);
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 16px var(--needle-color, #AFE168), 0 2px 6px rgba(0,0,0,0.7);
+    transition: left 0.48s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .curve-stops {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    color: #939CAE;
+  }
+
+  .curve-stop {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .curve-stop:nth-child(2) { justify-content: center; }
+  .curve-stop:nth-child(3) { justify-content: center; }
+  .curve-stop:nth-child(4) { justify-content: flex-end; }
+  .curve-stop.is-hit { color: #FFFFFF; }
+
+  /* Luminous Dark OLED Diagnostic Screen Glass */
+  .screen-glass {
+    border-radius: 14px;
+    padding: 0;
+    overflow: hidden;
+    background: #1B1F2A;
+    color: #F9F6EF;
+    border: 2.5px solid var(--scr-accent, #8991A3);
+    box-shadow: 0 0 30px var(--scr-glow, rgba(137,145,163,0.22));
+    transition: border-color 0.35s ease, box-shadow 0.35s ease;
+  }
+
+  .screen-color-banner {
+    background: var(--scr-accent, #8991A3);
+    color: var(--scr-fg, #15181F);
+    padding: 10px 15px 9px;
+    transition: background 0.35s ease, color 0.35s ease;
+  }
+
+  .screen-kicker-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 3px;
+  }
+
+  .screen-kicker {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .screen-glyph-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 21px;
+    height: 21px;
+    border-radius: 6px;
+    background: rgba(21, 24, 31, 0.18);
+    color: inherit;
+    font-size: 13px;
+    font-weight: 900;
+  }
+
+  .screen-badge {
+    font-size: 10.2px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(21, 24, 31, 0.16);
+    color: inherit;
+  }
+
+  .screen-headline {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 18.8px;
+    line-height: 1.2;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+  }
+
+  .screen-body {
+    padding: 11px 14px 12px;
+  }
+
+  .why-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  .why-chip {
+    font-size: 11.4px;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 8px;
+    background: rgba(249, 246, 239, 0.09);
+    border: 1px solid rgba(249, 246, 239, 0.16);
+    color: #F4F0E8;
+  }
+
+  /* Glass Window Mirror on Dark OLED */
+  .lights-panel {
+    background: #12151C;
+    border-radius: 11px;
+    padding: 9px 11px;
+    border: 1px solid #2A303E;
+  }
+
+  .lights-panel-title {
+    font-size: 10.4px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: #9FA8B9;
+    margin-bottom: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .lights-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5.5px;
+  }
+
+  .light-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.1px;
+    line-height: 1.28;
+    color: #F9F6EF;
+    opacity: 0.30;
+    transition: opacity 0.2s ease;
+  }
+
+  .light-row.lit { opacity: 1; }
+
+  .light-glyph {
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11.5px;
+    font-weight: 900;
+    background: #252B38;
+    color: #6F7788;
+    transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .light-row.lit .light-glyph.plum {
+    background: var(--plum);
+    color: var(--plum-fg);
+    box-shadow: 0 0 10px rgba(164, 76, 163, 0.8);
+  }
+  .light-row.lit .light-glyph.rose {
+    background: var(--rose);
+    color: var(--rose-fg);
+    box-shadow: 0 0 10px rgba(251, 136, 163, 0.8);
+  }
+  .light-row.lit .light-glyph.ochre {
+    background: var(--ochre);
+    color: var(--ochre-fg);
+    box-shadow: 0 0 10px rgba(176, 142, 30, 0.85);
+  }
+  .light-row.lit .light-glyph.meadow {
+    background: var(--meadow);
+    color: var(--meadow-fg);
+    box-shadow: 0 0 10px rgba(175, 225, 104, 0.88);
+  }
+
+  .screen-footnote {
+    margin-top: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #A9B1C2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  /* Tactile Blossom-Rose/Warm-Ivory "Wrong? Tell Us" Hardware Button (zero scolding red!) */
+  .wrong-btn {
+    appearance: none;
+    width: 100%;
+    border: 2px solid var(--rose);
+    background: linear-gradient(180deg, #FFF3F6 0%, #FDCBD7 100%);
+    color: #15181F;
+    border-radius: 12px;
+    padding: 11px 14px;
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    box-shadow: 0 3px 0 #B5546E;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }
+  .wrong-btn:hover { transform: translateY(-1px); background: linear-gradient(180deg, #FFF8FA 0%, #FED6E0 100%); }
+  .wrong-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #B5546E; }
+
+  .wrong-led {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--plum);
+    box-shadow: 0 0 9px rgba(164, 76, 163, 0.85);
+  }
+
+  /* Inline Correction Drawer */
+  .override-drawer {
+    display: none;
+    background: #F9F6EF;
+    border-radius: 13px;
+    padding: 13px;
+    color: var(--ink);
+    border: 2px solid var(--rose);
+    animation: slideDown 0.2s ease;
+  }
+  .override-drawer.open { display: block; }
+
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .override-title {
+    font-family: var(--font-display);
+    font-size: 13.5px;
+    font-weight: 700;
+    margin: 0 0 4px;
+  }
+
+  .override-sub {
+    font-size: 11.6px;
+    color: var(--ink-muted);
+    margin: 0 0 9px;
+  }
+
+  .override-choices {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 9px;
+  }
+
+  .choice-opt {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 9px;
+    border-radius: 9px;
+    border: 1.5px solid #DBD3C4;
+    background: #FFFFFF;
+    font-size: 12.1px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .choice-opt input { accent-color: var(--plum); margin: 0; }
+  .choice-opt:has(input:checked) {
+    border-color: var(--plum);
+    background: var(--plum-soft);
+  }
+
+  .override-note-input {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 9px;
+    border: 1.5px solid #CCC3B2;
+    background: #FFFFFF;
+    font-family: var(--font-body);
+    font-size: 12.1px;
+    color: var(--ink);
+    margin-bottom: 9px;
+  }
+
+  .override-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+  }
+
+  /* ── Open Fix Log Panel ── */
+  .fixlog-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border-soft);
+    border-radius: var(--radius-lg);
+    padding: 13px 16px;
+    box-shadow: 0 8px 22px rgba(21, 24, 31, 0.07);
+  }
+
+  .fixlog-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+
+  .fixlog-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .fixlog-count {
+    font-family: var(--font-mono);
+    font-size: 10.8px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--plum-soft);
+    color: #5D215C;
+  }
+
+  .fixlog-sub {
+    margin: 0 0 10px;
+    font-size: 11.8px;
+    line-height: 1.38;
+    color: var(--ink-muted);
+  }
+
+  .fixlog-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 205px;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+
+  .fix-receipt {
+    background: #FAF8F3;
+    border: 1px solid #DFD8CA;
+    border-left: 4px solid var(--rc-color, var(--plum));
+    border-radius: 10px;
+    padding: 8px 11px;
+    font-size: 11.8px;
+  }
+
+  .fix-receipt.is-new {
+    animation: popReceipt 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    background: #F4FBE7;
+    border-color: var(--meadow);
+    border-left-color: var(--rc-color, var(--plum));
+  }
+
+  @keyframes popReceipt {
+    0% { opacity: 0; transform: translateY(-10px) scale(0.97); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .fix-rc-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 3px;
+  }
+
+  .fix-rc-id {
+    font-family: var(--font-mono);
+    font-size: 10.2px;
+    font-weight: 700;
+    color: #5C6270;
+  }
+
+  .fix-rc-cat {
+    font-size: 10.2px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: #ECE7DC;
+    color: #383E4D;
+  }
+
+  .fix-rc-change {
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 3px;
+  }
+
+  .fix-rc-note {
+    color: var(--ink-muted);
+    line-height: 1.34;
+  }
+
+  /* ── Bottom Principles Strip ── */
+  .principles-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .principle-tile {
+    background: var(--surface);
+    border: 1.5px solid var(--border-soft);
+    border-radius: 14px;
+    padding: 12px 15px;
+    box-shadow: 0 4px 14px rgba(21, 24, 31, 0.05);
+  }
+
+  .principle-tile h3 {
+    margin: 0 0 4px;
+    font-family: var(--font-display);
+    font-size: 13.8px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .principle-tile p {
+    margin: 0;
+    font-size: 12.2px;
+    line-height: 1.42;
+    color: var(--ink-muted);
+  }
+
+  @media (max-width: 1060px) {
+    .workbench { grid-template-columns: 1fr; }
+    .cartridge-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .principles-strip { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="studio-shell">
+  <!-- Studio Header -->
+  <header class="studio-header">
+    <div class="brand-block">
+      <div class="brand-badge" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <line x1="11" y1="12" x2="5" y2="5" stroke="#DFB968" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="17" y1="12" x2="23" y2="5" stroke="#DFB968" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="5" cy="5" r="2.4" fill="#FB88A3"/>
+          <circle cx="23" cy="5" r="2.4" fill="#AFE168"/>
+          <rect x="5" y="12" width="18" height="11" rx="4" fill="#F9F6EF"/>
+          <rect x="8" y="15" width="12" height="5" rx="2.5" fill="#15181F"/>
+          <circle cx="10.5" cy="17.5" r="1.3" fill="#A44CA3"/>
+          <circle cx="14" cy="17.5" r="1.3" fill="#B08E1E"/>
+          <circle cx="17.5" cy="17.5" r="1.3" fill="#AFE168"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="brand-title">PKE-01 Pocket Scanner <span class="model-tag">OPEN CHECK-LIGHTS</span></h1>
+        <p class="brand-sub">We built this because we couldn't tell anymore either — pick any category, see every light it checked, tell us when it's wrong.</p>
+      </div>
+    </div>
+    <div class="header-pills">
+      <div class="fairness-pill">
+        <span class="fairness-dot"></span>
+        Checks this single card only · Never labels people or outlets
+      </div>
+      <a class="color-picker-link" href="my_kaleidoscope.html" title="Point at your favorite color or drop any photo to make your own 4 scanner lights">
+        <span class="mini-swatches" aria-hidden="true">
+          <i style="background:#A44CA3"></i>
+          <i style="background:#FB88A3"></i>
+          <i style="background:#B08E1E"></i>
+          <i style="background:#AFE168"></i>
+        </span>
+        Pick Your Own Colors →
+      </a>
+      <button id="soundToggle" class="sound-btn" type="button" aria-pressed="false">
+        <span id="soundIcon">🔈</span> <span id="soundLabel">Sound: Off</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Plug-In Category Cartridges -->
+  <section class="cartridge-shelf" aria-label="Category Cartridges">
+    <div class="shelf-head">
+      <div class="shelf-label">Plug-In Category Cartridges · Works for whatever you care about</div>
+      <div class="shelf-hint">Click any cartridge to snap it right into the scanner arch</div>
+    </div>
+    <div class="cartridge-grid" id="cartridgeGrid"></div>
+  </section>
+
+  <!-- Main Workbench -->
+  <main class="workbench">
+    <!-- Left: Conveyor + PKE Arch -->
+    <section class="stage-card" aria-label="Conveyor Belt and PKE Scanner">
+      <div class="stage-header">
+        <div class="stage-title-group">
+          <span class="live-led" id="liveLed"></span>
+          <span class="stage-status" id="stageStatus">Scanning card on belt…</span>
+        </div>
+        <div class="stage-note" id="activeCartNote">Cartridge loaded: Quote &amp; Source</div>
+      </div>
+
+      <div class="conveyor-stage" id="conveyorStage">
+        <!-- Back SVG Layer -->
+        <svg class="conveyor-svg" id="stageBackSvg" viewBox="0 0 760 432" preserveAspectRatio="xMidYMid meet">
+          <defs>
+            <linearGradient id="chassisBody" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#222733"/>
+              <stop offset="100%" stop-color="#13161D"/>
+            </linearGradient>
+            <linearGradient id="brassGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#F7DC94"/>
+              <stop offset="55%" stop-color="#D7AE5A"/>
+              <stop offset="100%" stop-color="#9A742E"/>
+            </linearGradient>
+            <linearGradient id="rollerGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#DCE0E8"/>
+              <stop offset="50%" stop-color="#9BA3B3"/>
+              <stop offset="100%" stop-color="#5E6575"/>
+            </linearGradient>
+            <linearGradient id="beamGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#AFE168" stop-opacity="0.34" id="beamStopTop"/>
+              <stop offset="100%" stop-color="#AFE168" stop-opacity="0.0" id="beamStopBot"/>
+            </linearGradient>
+            <filter id="softShadow" x="-15%" y="-15%" width="130%" height="145%">
+              <feDropShadow dx="0" dy="9" stdDeviation="8" flood-color="#11131A" flood-opacity="0.28"/>
+            </filter>
+          </defs>
+
+          <!-- Workshop Desk Line & Shadow -->
+          <line x1="22" y1="400" x2="738" y2="400" stroke="#D9D1C3" stroke-width="2" stroke-linecap="round"/>
+          <ellipse cx="380" cy="403" rx="332" ry="12" fill="#15181F" opacity="0.08"/>
+
+          <!-- Braided Cable exiting Scanner Arch Right Shoulder to Diagnostic Screen -->
+          <path id="signalCable" d="M 586 164 C 632 164, 650 184, 686 184 C 718 184, 738 156, 760 156"
+                fill="none" stroke="#15181F" stroke-width="7.5" stroke-linecap="round"/>
+          <path d="M 586 164 C 632 164, 650 184, 686 184 C 718 184, 738 156, 760 156"
+                fill="none" stroke="#474F61" stroke-width="2.5" stroke-dasharray="6 6" stroke-linecap="round"/>
+          <circle id="cablePulse" cx="586" cy="164" r="7.5" fill="#AFE168" opacity="0"/>
+
+          <!-- Wide Arch Gantry Pillars (strictly behind cards, framing a generous 408px open tunnel!) -->
+          <path d="M 244 148 L 194 148 C 180 148, 174 156, 174 170 L 174 388" fill="none" stroke="#15181F" stroke-width="20" stroke-linecap="round"/>
+          <path d="M 516 148 L 566 148 C 580 148, 586 156, 586 170 L 586 388" fill="none" stroke="#15181F" stroke-width="20" stroke-linecap="round"/>
+          <path d="M 244 148 L 194 148 C 180 148, 174 156, 174 170 L 174 388" fill="none" stroke="#2D3342" stroke-width="10" stroke-linecap="round"/>
+          <path d="M 516 148 L 566 148 C 580 148, 586 156, 586 170 L 586 388" fill="none" stroke="#2D3342" stroke-width="10" stroke-linecap="round"/>
+          <!-- Brass Gantry Corner Bolts -->
+          <circle cx="174" cy="176" r="3.5" fill="#DFB968"/>
+          <circle cx="586" cy="176" r="3.5" fill="#DFB968"/>
+          <!-- Arch Gantry Rubber Feet -->
+          <rect x="160" y="384" width="28" height="14" rx="4" fill="#0B0D12"/>
+          <rect x="572" y="384" width="28" height="14" rx="4" fill="#0B0D12"/>
+
+          <!-- Conveyor Frame & Rubber Feet -->
+          <rect x="82" y="386" width="24" height="15" rx="5" fill="#15181F"/>
+          <rect x="654" y="386" width="24" height="15" rx="5" fill="#15181F"/>
+          <rect x="34" y="348" width="692" height="44" rx="22" fill="#15181F" stroke="#0B0D12" stroke-width="2"/>
+          <rect x="52" y="354" width="656" height="32" rx="16" fill="#252A36"/>
+
+          <!-- Moving Belt Cleats -->
+          <g id="beltCleats" clip-path="url(#beltClip)"></g>
+          <clipPath id="beltClip">
+            <rect x="56" y="354" width="648" height="32" rx="14"/>
+          </clipPath>
+
+          <!-- Brushed Guide Rail -->
+          <rect x="78" y="343" width="604" height="7" rx="3.5" fill="#BDC4D1" stroke="#767E90" stroke-width="1"/>
+
+          <!-- Rotating Machined Aluminum Rollers -->
+          <g id="leftRoller" transform="translate(56, 370)">
+            <circle r="17" fill="url(#rollerGrad)" stroke="#15181F" stroke-width="2"/>
+            <circle r="6" fill="#15181F"/>
+            <line x1="-12" y1="0" x2="12" y2="0" stroke="#F9F6EF" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+            <line x1="0" y1="-12" x2="0" y2="12" stroke="#F9F6EF" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+          </g>
+          <g id="rightRoller" transform="translate(704, 370)">
+            <circle r="17" fill="url(#rollerGrad)" stroke="#15181F" stroke-width="2"/>
+            <circle r="6" fill="#15181F"/>
+            <line x1="-12" y1="0" x2="12" y2="0" stroke="#F9F6EF" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+            <line x1="0" y1="-12" x2="0" y2="12" stroke="#F9F6EF" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+          </g>
+          <circle cx="220" cy="370" r="8" fill="#434B5D" stroke="#15181F" stroke-width="1.5"/>
+          <circle cx="380" cy="370" r="8" fill="#434B5D" stroke="#15181F" stroke-width="1.5"/>
+          <circle cx="540" cy="370" r="8" fill="#434B5D" stroke="#15181F" stroke-width="1.5"/>
+
+          <!-- Soft Luminous Scanning Light Curtain -->
+          <polygon id="scanBeam" points="286,184 474,184 504,344 256,344" fill="url(#beamGrad)" opacity="0.28"/>
+        </svg>
+
+        <!-- Moving Post Cards Layer -->
+        <div class="cards-layer" id="cardsLayer"></div>
+
+        <!-- Front SVG Layer: Crisp #15181F Charcoal PKE Scanner Head + Glowing Lamps + Brass Antennas (Zero Obstruction Over Card!) -->
+        <svg class="arch-foreground-svg" id="stageFrontSvg" viewBox="0 0 760 432" preserveAspectRatio="xMidYMid meet">
+          <!-- Subtle Front Gantry Rail Clamps at Belt Base (below card) -->
+          <rect x="163" y="344" width="22" height="50" rx="6" fill="url(#chassisBody)" stroke="#383F50" stroke-width="1.4"/>
+          <rect x="575" y="344" width="22" height="50" rx="6" fill="url(#chassisBody)" stroke="#383F50" stroke-width="1.4"/>
+          <circle cx="174" cy="369" r="3" fill="#DFB968"/>
+          <circle cx="586" cy="369" r="3" fill="#DFB968"/>
+
+          <!-- Plug-In Category Cartridge peeking from top slot -->
+          <g id="pluggedCartridge" transform="translate(380, 74)">
+            <rect x="-64" y="-28" width="128" height="39" rx="9" fill="#AFE168" stroke="#15181F" stroke-width="2" id="cartBody"/>
+            <line x1="-40" y1="-18" x2="40" y2="-18" stroke="rgba(21,24,31,0.28)" stroke-width="2.6" stroke-linecap="round"/>
+            <text x="0" y="-2" text-anchor="middle" fill="#15181F" font-family="Noto Sans, sans-serif" font-size="10.2" font-weight="800" id="cartLabelSvg">● QUOTE &amp; SOURCE</text>
+          </g>
+
+          <!-- Left Twitching Brass Antenna Wing -->
+          <g id="leftWing" transform="translate(292, 82) rotate(-28)">
+            <circle cx="0" cy="0" r="10.5" fill="url(#brassGrad)" stroke="#15181F" stroke-width="1.8"/>
+            <rect x="-4" y="-56" width="8" height="54" rx="4" fill="url(#brassGrad)" stroke="#15181F" stroke-width="1.5"/>
+            <rect x="-12" y="-52" width="24" height="10" rx="5" fill="#F9F6EF" stroke="#15181F" stroke-width="1.5"/>
+            <circle id="leftTipHalo" cx="0" cy="-59" r="13" fill="#AFE168" opacity="0.38"/>
+            <circle id="leftTipLed" cx="0" cy="-59" r="7" fill="#AFE168" stroke="#15181F" stroke-width="1.6"/>
+          </g>
+
+          <!-- Right Twitching Brass Antenna Wing -->
+          <g id="rightWing" transform="translate(468, 82) rotate(28)">
+            <circle cx="0" cy="0" r="10.5" fill="url(#brassGrad)" stroke="#15181F" stroke-width="1.8"/>
+            <rect x="-4" y="-56" width="8" height="54" rx="4" fill="url(#brassGrad)" stroke="#15181F" stroke-width="1.5"/>
+            <rect x="-12" y="-52" width="24" height="10" rx="5" fill="#F9F6EF" stroke="#15181F" stroke-width="1.5"/>
+            <circle id="rightTipHalo" cx="0" cy="-59" r="13" fill="#AFE168" opacity="0.38"/>
+            <circle id="rightTipLed" cx="0" cy="-59" r="7" fill="#AFE168" stroke="#15181F" stroke-width="1.6"/>
+          </g>
+
+          <!-- Main Rich Charcoal-Slate PKE Arch Head Chassis (#15181F) -->
+          <g filter="url(#softShadow)">
+            <rect x="234" y="76" width="292" height="114" rx="24" fill="url(#chassisBody)" stroke="#383F50" stroke-width="2"/>
+            <rect x="242" y="83" width="276" height="100" rx="18" fill="none" stroke="rgba(249,246,239,0.11)" stroke-width="1.2"/>
+            <rect x="308" y="73" width="144" height="11" rx="5.5" fill="#0B0D12" stroke="#383F50" stroke-width="1"/>
+            <circle cx="249" cy="91" r="3.2" fill="#DFB968"/>
+            <circle cx="511" cy="91" r="3.2" fill="#DFB968"/>
+            <circle cx="249" cy="175" r="3.2" fill="#DFB968"/>
+            <circle cx="511" cy="175" r="3.2" fill="#DFB968"/>
+          </g>
+
+          <!-- Model Nameplate & "This Card Only" Stamp -->
+          <text x="266" y="109" fill="#AFE168" font-family="DejaVu Sans Mono, monospace" font-size="10" font-weight="700" letter-spacing="1.2">PKE-01</text>
+          <text x="494" y="109" text-anchor="end" fill="#B6BECE" font-family="DejaVu Sans Mono, monospace" font-size="9" font-weight="700" letter-spacing="0.6">THIS CARD ONLY</text>
+
+          <!-- Dark Recessed Glass Peek Window showing 5 Luminous Check-Lamps -->
+          <rect x="264" y="118" width="232" height="50" rx="12" fill="#0B0D12" stroke="#454E63" stroke-width="1.8"/>
+          <path d="M 276 120 L 330 120 L 306 166 L 270 166 Z" fill="#FFFFFF" opacity="0.06"/>
+
+          <!-- 5 Individual Glowing Lamp Bulbs with Distinct Glyphs -->
+          <g id="windowLamps">
+            <g transform="translate(298, 143)">
+              <circle r="17" fill="#AFE168" opacity="0" class="lamp-halo"/>
+              <circle r="10.5" fill="#202531" stroke="#4A5366" stroke-width="1.5" class="lamp-bulb"/>
+              <text y="3.8" text-anchor="middle" fill="#6F7788" font-family="Noto Sans, sans-serif" font-size="10.5" font-weight="900" class="lamp-glyph-svg">○</text>
+            </g>
+            <g transform="translate(339, 143)">
+              <circle r="17" fill="#AFE168" opacity="0" class="lamp-halo"/>
+              <circle r="10.5" fill="#202531" stroke="#4A5366" stroke-width="1.5" class="lamp-bulb"/>
+              <text y="3.8" text-anchor="middle" fill="#6F7788" font-family="Noto Sans, sans-serif" font-size="10.5" font-weight="900" class="lamp-glyph-svg">○</text>
+            </g>
+            <g transform="translate(380, 143)">
+              <circle r="17" fill="#AFE168" opacity="0" class="lamp-halo"/>
+              <circle r="10.5" fill="#202531" stroke="#4A5366" stroke-width="1.5" class="lamp-bulb"/>
+              <text y="3.8" text-anchor="middle" fill="#6F7788" font-family="Noto Sans, sans-serif" font-size="10.5" font-weight="900" class="lamp-glyph-svg">○</text>
+            </g>
+            <g transform="translate(421, 143)">
+              <circle r="17" fill="#AFE168" opacity="0" class="lamp-halo"/>
+              <circle r="10.5" fill="#202531" stroke="#4A5366" stroke-width="1.5" class="lamp-bulb"/>
+              <text y="3.8" text-anchor="middle" fill="#6F7788" font-family="Noto Sans, sans-serif" font-size="10.5" font-weight="900" class="lamp-glyph-svg">○</text>
+            </g>
+            <g transform="translate(462, 143)">
+              <circle r="17" fill="#AFE168" opacity="0" class="lamp-halo"/>
+              <circle r="10.5" fill="#202531" stroke="#4A5366" stroke-width="1.5" class="lamp-bulb"/>
+              <text y="3.8" text-anchor="middle" fill="#6F7788" font-family="Noto Sans, sans-serif" font-size="10.5" font-weight="900" class="lamp-glyph-svg">○</text>
+            </g>
+          </g>
+        </svg>
+
+        <!-- Live Peek Window Plain-English Micro Caption -->
+        <div class="peek-caption-bar" id="peekCaptionBar">Glass window: checking light 1 of 5…</div>
+      </div>
+
+      <!-- Tactile Transport Bar -->
+      <div class="transport-bar">
+        <div class="transport-group">
+          <button id="playPauseBtn" class="hw-btn primary" type="button">⏸ Pause Belt</button>
+          <button id="stepNextBtn" class="hw-btn" type="button">⏭ Next Card</button>
+          <button id="rescanBtn" class="hw-btn" type="button">↺ Rescan</button>
+        </div>
+        <div class="transport-group">
+          <div class="speed-segmented" role="group" aria-label="Belt speed">
+            <button class="speed-opt" data-speed="0.7" type="button">0.7×</button>
+            <button class="speed-opt active" data-speed="1" type="button">1×</button>
+            <button class="speed-opt" data-speed="1.5" type="button">1.5×</button>
+          </div>
+          <div class="queue-dots" id="queueDots"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right: Charcoal Diagnostic Screen + Kaleidoscope #2 Curve + Fix Log -->
+    <aside class="console-col">
+      <section class="screen-housing" aria-label="Diagnostic Screen">
+        <div class="screen-bezel-top">
+          <span>DIAGNOSTIC DISPLAY · LIGHT CURVE</span>
+          <span id="screenCableBadge">LINKED TO ARCH</span>
+        </div>
+
+        <!-- Smooth Kaleidoscope #2 Gradient Bar (#A44CA3 -> #FB88A3 -> #B08E1E -> #AFE168) -->
+        <div class="curve-meter" aria-label="Live light curve">
+          <div class="curve-head">
+            <span>Where this single card lands on the curve</span>
+            <span id="curveReadout" style="color:#AFE168;font-family:var(--font-mono)">SCANNING</span>
+          </div>
+          <div class="curve-track-wrap">
+            <div class="curve-track"></div>
+            <div class="curve-needle" id="curveNeedle" style="left:12%"></div>
+          </div>
+          <div class="curve-stops" id="curveStops">
+            <span class="curve-stop" data-stop="plum"><span style="color:#C77BC6">○</span> Quiet</span>
+            <span class="curve-stop" data-stop="rose"><span style="color:#FB88A3">◆</span> 2nd Look</span>
+            <span class="curve-stop" data-stop="ochre"><span style="color:#D6B23A">≡</span> Wave Spike</span>
+            <span class="curve-stop" data-stop="meadow"><span style="color:#AFE168">●</span> Clear Match</span>
+          </div>
+        </div>
+
+        <!-- Luminous Dark-Glass Diagnostic Screen -->
+        <div class="screen-glass" id="screenGlass">
+          <div class="screen-color-banner" id="screenBanner">
+            <div class="screen-kicker-row">
+              <span class="screen-kicker">
+                <span class="screen-glyph-badge" id="screenGlyph">○</span>
+                <span id="screenKicker">Scanning…</span>
+              </span>
+              <span class="screen-badge" id="screenBadge">This card only</span>
+            </div>
+            <h2 class="screen-headline" id="screenHeadline">Rolling card under the arch…</h2>
+          </div>
+
+          <div class="screen-body">
+            <div class="why-chips" id="whyChips"></div>
+
+            <div class="lights-panel">
+              <div class="lights-panel-title">
+                <span>Inside the glass window (5 check-lights)</span>
+                <span id="lightsProgress">0 / 5</span>
+              </div>
+              <ul class="lights-list" id="lightsList"></ul>
+            </div>
+
+            <div class="screen-footnote">
+              <span>Just what the lights saw — your call.</span>
+              <span id="screenPostRef"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tactile Blossom-Rose "Wrong? Tell Us" Hardware Button -->
+        <button id="wrongBtn" class="wrong-btn" type="button">
+          <span class="wrong-led"></span>
+          Think it got this wrong? Tell us!
+        </button>
+
+        <!-- Inline Honest Override Drawer -->
+        <div class="override-drawer" id="overrideDrawer">
+          <p class="override-title">What did this card actually look like to you?</p>
+          <p class="override-sub">Flips your screen immediately and adds a transparent receipt to the Open Fix Log.</p>
+          <div class="override-choices" id="overrideChoices"></div>
+          <input id="overrideNote" class="override-note-input" type="text" maxlength="120" placeholder="Optional quick note (e.g., 'That's a local band inside joke!')">
+          <div class="override-actions">
+            <button id="cancelOverrideBtn" class="hw-btn" type="button">Cancel</button>
+            <button id="submitOverrideBtn" class="hw-btn primary" type="button">Flip Screen &amp; Log Fix</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Open Fix Log -->
+      <section class="fixlog-card" aria-label="Open Fix Log">
+        <div class="fixlog-head">
+          <h2 class="fixlog-title">Open Fix Log</h2>
+          <span class="fixlog-count" id="fixlogCount">2 open receipts</span>
+        </div>
+        <p class="fixlog-sub">No hidden black box — when you correct a card, everyone sees the receipt and helps tune the scanner.</p>
+        <div class="fixlog-list" id="fixlogList"></div>
+      </section>
+    </aside>
+  </main>
+
+  <!-- Humble Plain-English Footer Strip -->
+  <footer class="principles-strip">
+    <div class="principle-tile">
+      <h3>1. Any category, your own colors</h3>
+      <p>Swap between quotes, recipes, crowd waves, or tone — or <a href="my_kaleidoscope.html" style="color:#6F2E6E;font-weight:700;">pick your own scanner colors</a> from a favorite shade or photo.</p>
+    </div>
+    <div class="principle-tile">
+      <h3>2. Checks the card, never the person</h3>
+      <p>Notice the same everyday account can post one clear card and one rushed card. No blanket outlet or person labels.</p>
+    </div>
+    <div class="principle-tile">
+      <h3>3. Open window, honest button</h3>
+      <p>Every check-light is visible in plain English. When it misses a joke or context, hit the button and log the fix openly.</p>
+    </div>
+  </footer>
+</div>
+
+<script>
+(() => {
+  // Kaleidoscope #2 [Mirror-Fold D2] — Default Scanner Bands
+  // #A44CA3 (Orchid-Plum ○) -> #FB88A3 (Blossom-Rose ◆) -> #B08E1E (Burnished-Gold ≡) -> #AFE168 (Spring-Meadow ●)
+  const BANDS = {
+    standby: { hex: "#8991A3", fg: "#15181F", glow: "rgba(137,145,163,0.24)", glyph: "○", label: "Scanning",    pos: 10 },
+    plum:    { hex: "#A44CA3", fg: "#FFFFFF", glow: "rgba(164,76,163,0.48)",  glyph: "○", label: "Quiet / Real", pos: 9  },
+    rose:    { hex: "#FB88A3", fg: "#15181F", glow: "rgba(251,136,163,0.48)", glyph: "◆", label: "Second Look",  pos: 36 },
+    ochre:   { hex: "#B08E1E", fg: "#15181F", glow: "rgba(176,142,30,0.48)",  glyph: "≡", label: "Wave Spike",   pos: 67 },
+    meadow:  { hex: "#AFE168", fg: "#15181F", glow: "rgba(175,225,104,0.50)", glyph: "●", label: "Clear Match",  pos: 92 }
+  };
+
+  const CATEGORIES = [
+    {
+      id: "quote",
+      name: "Quote & Source",
+      short: "● QUOTE & SOURCE",
+      slot: "CART 01",
+      color: "#AFE168",
+      pillInk: "#15181F",
+      glyph: "●",
+      desc: "Checks if a quote matches its linked clip or leaves out half the sentence.",
+      overrideOptions: [
+        { band: "meadow", headline: "Matches the linked clip",          noteHint: "Full quote actually matches the longer video" },
+        { band: "rose",   headline: "Quote missing key context",        noteHint: "Leaves out an important condition right after" },
+        { band: "ochre",  headline: "Quote does not match linked page", noteHint: "Those words aren't in the linked page" }
+      ],
+      cards: [
+        {
+          id: "q1",
+          handle: "@town_bulletin",
+          avatar: "TB",
+          time: "9:14 AM",
+          text: "“We fixed the south trail bridge this morning — bikes and strollers are good to go.”",
+          source: "Linked: City Parks Clip (0:14)",
+          band: "meadow",
+          curvePos: 93,
+          headline: "Matches the linked clip",
+          chips: ["● Exact words heard at 0:14", "● Full sentence kept", "○ Checks this card only"],
+          lights: [
+            { text: "Link opens a real video clip", kind: "meadow" },
+            { text: "Exact words spoken at 0:14", kind: "meadow" },
+            { text: "Same speaker shown in video", kind: "meadow" },
+            { text: "Full sentence kept intact", kind: "meadow" },
+            { text: "Checks this card only — no outlet tag", kind: "plum" }
+          ]
+        },
+        {
+          id: "q2",
+          handle: "@town_bulletin",
+          avatar: "TB",
+          time: "11:02 AM",
+          text: "“The head baker says sourdough is ‘basically ruined’ at home.”",
+          source: "Linked: Bakery Q&A (4:22)",
+          band: "rose",
+          curvePos: 37,
+          headline: "Quote missing key context",
+          chips: ["◆ Leaves out ‘…if you cut it while hot’", "○ Same feed, fresh card check", "◆ Clip stops mid-sentence"],
+          lights: [
+            { text: "Link opens a real video clip", kind: "meadow" },
+            { text: "Same speaker shown in clip", kind: "meadow" },
+            { text: "Short clip cuts off mid-sentence", kind: "rose" },
+            { text: "Leaves out ‘…if you cut it while hot’", kind: "rose" },
+            { text: "Same account checked fresh on this card", kind: "plum" }
+          ]
+        },
+        {
+          id: "q3",
+          handle: "@skywatch_feed",
+          avatar: "SW",
+          time: "2:40 PM",
+          text: "“Next Tuesday will have 25 hours because of a confirmed solar pause.”",
+          source: "Linked: Solar Update Page",
+          band: "ochre",
+          curvePos: 68,
+          headline: "Quote does not match linked page",
+          chips: ["≡ Words not found on linked page", "≡ Page covers routine sunspot data"],
+          lights: [
+            { text: "Link opens a real web page", kind: "meadow" },
+            { text: "Quote not found anywhere on page", kind: "ochre" },
+            { text: "Page mentions nothing about 25 hours", kind: "ochre" },
+            { text: "No clip or transcript matches", kind: "ochre" },
+            { text: "Direct 1-to-1 link mismatch on this card", kind: "ochre" }
+          ]
+        }
+      ]
+    },
+    {
+      id: "recipe",
+      name: "Recipe & How-To",
+      short: "○ RECIPE & HOW-TO",
+      slot: "CART 02",
+      color: "#A44CA3",
+      pillInk: "#FFFFFF",
+      glyph: "○",
+      desc: "Everyday sorting: clear steps & real cook times vs. missing temps & endless scroll.",
+      overrideOptions: [
+        { band: "meadow", headline: "Clear steps & real timings",    noteHint: "Oven temp and times are right in the recipe card" },
+        { band: "rose",   headline: "Missing cook time & oven temp", noteHint: "Still missing key timing or pan size" }
+      ],
+      cards: [
+        {
+          id: "r1",
+          handle: "@sunday_skillet",
+          avatar: "SS",
+          time: "Quick Dinner",
+          text: "Crispy Garlic Noodles — Boil 6 min, sizzle 4 cloves in 2 tbsp oil on med-low 90 sec, toss with soy & splash of pasta water.",
+          source: "5 ingredients · Clear times",
+          band: "meadow",
+          curvePos: 91,
+          headline: "Clear steps & real timings",
+          chips: ["● Exact amounts & heat level", "● Step-by-step timings given", "○ Zero filler story up front"],
+          lights: [
+            { text: "Exact ingredient amounts listed", kind: "meadow" },
+            { text: "Real cook times given per step", kind: "meadow" },
+            { text: "Stove heat level clearly named", kind: "meadow" },
+            { text: "Clear step-by-step order", kind: "meadow" },
+            { text: "Zero long backstory before step 1", kind: "plum" }
+          ]
+        },
+        {
+          id: "r2",
+          handle: "@sunday_skillet",
+          avatar: "SS",
+          time: "Weekend Bake",
+          text: "“My aunt loved rainy Tuesdays! Scroll 12 paragraphs for the magic dough… Bake until the vibes feel golden!”",
+          source: "Missing temp & bake time",
+          band: "rose",
+          curvePos: 39,
+          headline: "Missing cook time & oven temp",
+          chips: ["◆ No oven temp or timer", "◆ 12 paragraphs before step 1", "○ Same site, checked fresh"],
+          lights: [
+            { text: "12 long paragraphs before step 1", kind: "rose" },
+            { text: "No oven temperature listed", kind: "ochre" },
+            { text: "No bake time given", kind: "ochre" },
+            { text: "Vague ingredient measurements", kind: "rose" },
+            { text: "Same recipe site checked card-by-card", kind: "plum" }
+          ]
+        },
+        {
+          id: "r3",
+          handle: "@bench_notes",
+          avatar: "BN",
+          time: "3-Step Fix",
+          text: "Squeaky door hinge? Tap the pin halfway up with a flat screwdriver, wipe 2 drops of mineral oil, tap back down.",
+          source: "2 tools · Under 2 min",
+          band: "meadow",
+          curvePos: 94,
+          headline: "Clear steps & tools up front",
+          chips: ["● Tools named first", "● Simple 3-step fix", "● Matches photos"],
+          lights: [
+            { text: "Exact tools named up front", kind: "meadow" },
+            { text: "Every step is concrete", kind: "meadow" },
+            { text: "Everyday household supply", kind: "meadow" },
+            { text: "Matches photo sequence", kind: "meadow" },
+            { text: "No missing middle steps", kind: "plum" }
+          ]
+        }
+      ]
+    },
+    {
+      id: "crowd",
+      name: "Crowd vs. Copy-Paste",
+      short: "≡ CROWD VS. WAVE",
+      slot: "CART 03",
+      color: "#B08E1E",
+      pillInk: "#15181F",
+      glyph: "≡",
+      desc: "Spots natural human variety vs. the exact same phrase repeated dozens of times in seconds.",
+      overrideOptions: [
+        { band: "plum",  headline: "Fan inside joke — real crowd",       noteHint: "Concertgoers chanting the band's famous running gag!" },
+        { band: "ochre", headline: "Same phrase posted in a quick burst", noteHint: "Word-for-word promo copy pasted repeatedly" }
+      ],
+      cards: [
+        {
+          id: "c1",
+          handle: "Neighborhood Thread",
+          avatar: "48",
+          time: "48 replies · 35m",
+          text: "“Rain finally cooled it down!” / “My dog refused to step outside lol” / “Good night for soup on the porch.”",
+          source: "Natural spread over 35 min",
+          band: "plum",
+          curvePos: 9,
+          headline: "Real mix of human voices",
+          chips: ["○ Every reply phrased differently", "○ Steady natural timing", "● Personal everyday details"],
+          lights: [
+            { text: "Different wording in every reply", kind: "plum" },
+            { text: "Natural spread across 35 minutes", kind: "plum" },
+            { text: "Mix of personal everyday details", kind: "meadow" },
+            { text: "Replies respond to each other", kind: "meadow" },
+            { text: "No repeated copy-paste bursts", kind: "plum" }
+          ]
+        },
+        {
+          id: "c2",
+          handle: "Blender Thread",
+          avatar: "41",
+          time: "41 replies · 90s",
+          text: "“Best blender I ever owned changed my mornings 10/10 must grab today!!”  (×41 identical replies)",
+          source: "41 identical posts in 90 sec",
+          band: "ochre",
+          curvePos: 69,
+          headline: "Same exact phrase posted 41 times in 90 sec",
+          chips: ["≡ 41 word-for-word copies", "≡ Posted inside a 90-sec burst", "≡ Identical punctuation quirk"],
+          lights: [
+            { text: "Exact same sentence repeated ×41", kind: "ochre" },
+            { text: "All 41 landed within 90 seconds", kind: "ochre" },
+            { text: "Same spacing & punctuation quirk", kind: "ochre" },
+            { text: "Ignores surrounding conversation", kind: "rose" },
+            { text: "Notes the pattern — never labels people", kind: "plum" }
+          ]
+        },
+        {
+          id: "c3",
+          handle: "Local Band Thread",
+          avatar: "34",
+          time: "34 replies · 2m",
+          text: "“PLAY FREE BIRD ON THE ACCORDION!!”  (×34 concertgoers chanting the band's famous inside joke)",
+          source: "34 matching replies in 2 min",
+          band: "ochre",
+          curvePos: 66,
+          headline: "Same phrase posted 34 times in 2 min",
+          chips: ["≡ 34 matching phrases in 2 min", "◆ Short burst timing", "◆ Try hitting ‘Wrong? Tell us!’"],
+          lights: [
+            { text: "Same phrase repeated ×34", kind: "ochre" },
+            { text: "Burst arrived within 2 minutes", kind: "ochre" },
+            { text: "All-caps chant wording", kind: "rose" },
+            { text: "Thread replies laughing along", kind: "plum" },
+            { text: "Could be an inside joke — your call!", kind: "rose" }
+          ]
+        }
+      ]
+    },
+    {
+      id: "tone",
+      name: "Calm vs. Ragebait",
+      short: "◆ CALM VS. BAIT",
+      slot: "CART 04",
+      color: "#FB88A3",
+      pillInk: "#15181F",
+      glyph: "◆",
+      desc: "Notices steady everyday breakdowns vs. urgent built-to-make-you-mad hooks.",
+      overrideOptions: [
+        { band: "meadow", headline: "Calm, grounded breakdown",   noteHint: "Reads calmly to me and gives concrete details" },
+        { band: "rose",   headline: "Built-to-make-you-mad hook", noteHint: "Urgent outrage framing with no concrete details" }
+      ],
+      cards: [
+        {
+          id: "t1",
+          handle: "@metro_notes",
+          avatar: "MN",
+          time: "8:20 AM",
+          text: "Bus Route 14 adds a 10-min loop past the library Monday. Early riders gain 4 min; late riders wait 3 min longer.",
+          source: "Links official bus schedule",
+          band: "meadow",
+          curvePos: 92,
+          headline: "Calm, grounded breakdown",
+          chips: ["● Shows both trade-offs", "● Links actual schedule", "○ Steady everyday phrasing"],
+          lights: [
+            { text: "Gives concrete numbers & times", kind: "meadow" },
+            { text: "Mentions both sides of the trade-off", kind: "meadow" },
+            { text: "Links directly to official schedule", kind: "meadow" },
+            { text: "Plain, steady everyday wording", kind: "plum" },
+            { text: "Checks this card only — no outlet score", kind: "plum" }
+          ]
+        },
+        {
+          id: "t2",
+          handle: "@metro_notes",
+          avatar: "MN",
+          time: "5:45 PM",
+          text: "“THEY DON'T WANT YOU TO SEE THIS!! Everybody in town is FURIOUS — share before it's erased!!”",
+          source: "Zero details · All-caps hook",
+          band: "rose",
+          curvePos: 38,
+          headline: "Built-to-make-you-mad hook",
+          chips: ["◆ ‘Share before erased’ urgency", "≡ No concrete details linked", "○ Same feed, different card"],
+          lights: [
+            { text: "Urgent ‘share before erased’ push", kind: "rose" },
+            { text: "Heavy all-caps anger framing", kind: "rose" },
+            { text: "No link or concrete facts inside", kind: "ochre" },
+            { text: "Pokes outrage instead of sharing facts", kind: "rose" },
+            { text: "Checked fresh — never stamps the account", kind: "plum" }
+          ]
+        },
+        {
+          id: "t3",
+          handle: "@corner_lane",
+          avatar: "CL",
+          time: "6:10 PM",
+          text: "“I still wish the bike lane kept the corner loading zone, though the painted buffer already feels much safer.”",
+          source: "Clear personal view",
+          band: "plum",
+          curvePos: 11,
+          headline: "Calm personal opinion",
+          chips: ["○ Clear personal view", "● Specific street detail", "○ Zero outrage hooks"],
+          lights: [
+            { text: "Stated clearly as personal experience", kind: "plum" },
+            { text: "Names a specific real-world spot", kind: "meadow" },
+            { text: "Acknowledges another viewpoint", kind: "meadow" },
+            { text: "Calm everyday language", kind: "plum" },
+            { text: "Zero outrage bait phrases", kind: "plum" }
+          ]
+        }
+      ]
+    }
+  ];
+
+  // Initial transparent community receipts
+  const fixLog = [
+    {
+      id: 41,
+      category: "Recipe & How-To",
+      cardRef: "@porch_pot · Slow-cooker chili",
+      toLabel: "● Clear steps & real timings",
+      color: "#AFE168",
+      note: "Low/High hours were listed in the bold summary box right above step 1 — updated the timing check-light.",
+      time: "Today · Open"
+    },
+    {
+      id: 40,
+      category: "Quote & Source",
+      cardRef: "@library_hour · Author interview",
+      toLabel: "○ Calm personal quote match",
+      color: "#A44CA3",
+      note: "Author repeated the exact shortened quote at 2:10 in the Q&A — linked timestamp added openly.",
+      time: "Yesterday · Open"
+    }
+  ];
+
+  const overrides = new Map();
+
+  // ── Web Audio Studio Foley ──
+  let audioEnabled = false;
+  let audioCtx = null;
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  }
+
+  function playClick(pitch = 620) {
+    if (!audioEnabled) return;
+    ensureAudio();
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(pitch, now);
+    osc.frequency.exponentialRampToValueAtTime(pitch * 0.55, now + 0.045);
+    gain.gain.setValueAtTime(0.055, now);
+    gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.05);
+    osc.connect(gain).connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.055);
+  }
+
+  function playChime(band) {
+    if (!audioEnabled) return;
+    ensureAudio();
+    if (!audioCtx) return;
+    const chords = {
+      plum:   [493.88, 659.25],
+      rose:   [440.00, 554.37],
+      ochre:  [392.00, 493.88],
+      meadow: [523.25, 659.25, 783.99]
+    };
+    const freqs = chords[band] || [523.25, 659.25];
+    const now = audioCtx.currentTime;
+    freqs.forEach((f, idx) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(f, now + idx * 0.065);
+      gain.gain.setValueAtTime(0.0001, now + idx * 0.065);
+      gain.gain.linearRampToValueAtTime(0.05, now + idx * 0.065 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0006, now + idx * 0.065 + 0.36);
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start(now + idx * 0.065);
+      osc.stop(now + idx * 0.065 + 0.38);
+    });
+  }
+
+  // ── State Machine ──
+  let activeCatIdx = 0;
+  let activeCardIdx = 0;
+  let isPlaying = true;
+  let speed = 1.0;
+
+  const T_ARRIVE = 1.15;
+  const T_LIGHT_STEP = 0.42;
+  const T_LIGHTS_DONE = T_ARRIVE + 5 * T_LIGHT_STEP;
+  const T_RESULT = 3.70;
+  const T_LEAVE_START = 7.50;
+  const T_CYCLE = 8.60;
+
+  let cycleTime = 0;
+  let beltOffset = 0;
+  let rollerAngle = 0;
+  let litCount = 0;
+  let resultShown = false;
+  let lastTs = null;
+  let cartSnapAnim = 0;
+
+  // DOM References
+  const cartridgeGrid = document.getElementById("cartridgeGrid");
+  const cardsLayer = document.getElementById("cardsLayer");
+  const beltCleats = document.getElementById("beltCleats");
+  const leftRoller = document.getElementById("leftRoller");
+  const rightRoller = document.getElementById("rightRoller");
+  const leftWing = document.getElementById("leftWing");
+  const rightWing = document.getElementById("rightWing");
+  const leftTipLed = document.getElementById("leftTipLed");
+  const rightTipLed = document.getElementById("rightTipLed");
+  const leftTipHalo = document.getElementById("leftTipHalo");
+  const rightTipHalo = document.getElementById("rightTipHalo");
+  const scanBeam = document.getElementById("scanBeam");
+  const beamStopTop = document.getElementById("beamStopTop");
+  const beamStopBot = document.getElementById("beamStopBot");
+  const cablePulse = document.getElementById("cablePulse");
+  const signalCable = document.getElementById("signalCable");
+  const pluggedCartridge = document.getElementById("pluggedCartridge");
+  const cartBody = document.getElementById("cartBody");
+  const cartLabelSvg = document.getElementById("cartLabelSvg");
+  const windowLampNodes = Array.from(document.querySelectorAll("#windowLamps > g"));
+  const peekCaptionBar = document.getElementById("peekCaptionBar");
+  const liveLed = document.getElementById("liveLed");
+  const stageStatus = document.getElementById("stageStatus");
+  const activeCartNote = document.getElementById("activeCartNote");
+  const queueDots = document.getElementById("queueDots");
+
+  const curveNeedle = document.getElementById("curveNeedle");
+  const curveReadout = document.getElementById("curveReadout");
+  const curveStopEls = Array.from(document.querySelectorAll("#curveStops .curve-stop"));
+
+  const screenGlass = document.getElementById("screenGlass");
+  const screenGlyph = document.getElementById("screenGlyph");
+  const screenKicker = document.getElementById("screenKicker");
+  const screenBadge = document.getElementById("screenBadge");
+  const screenHeadline = document.getElementById("screenHeadline");
+  const whyChips = document.getElementById("whyChips");
+  const lightsList = document.getElementById("lightsList");
+  const lightsProgress = document.getElementById("lightsProgress");
+  const screenPostRef = document.getElementById("screenPostRef");
+
+  const wrongBtn = document.getElementById("wrongBtn");
+  const overrideDrawer = document.getElementById("overrideDrawer");
+  const overrideChoices = document.getElementById("overrideChoices");
+  const overrideNote = document.getElementById("overrideNote");
+  const fixlogList = document.getElementById("fixlogList");
+  const fixlogCount = document.getElementById("fixlogCount");
+
+  const cleatNodes = [];
+  for (let i = 0; i < 24; i++) {
+    const r = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    r.setAttribute("y", "357");
+    r.setAttribute("width", "10");
+    r.setAttribute("height", "26");
+    r.setAttribute("rx", "4");
+    r.setAttribute("fill", "#3D4456");
+    beltCleats.appendChild(r);
+    cleatNodes.push(r);
+  }
+
+  function currentCat() { return CATEGORIES[activeCatIdx]; }
+  function currentCard() { return currentCat().cards[activeCardIdx]; }
+  function effectiveCardState(card) {
+    const ov = overrides.get(card.id);
+    if (!ov) return { band: card.band, curvePos: card.curvePos, headline: card.headline, chips: card.chips, overridden: false };
+    return { band: ov.band, curvePos: BANDS[ov.band].pos, headline: ov.headline, chips: ov.chips, overridden: true, fixId: ov.fixId };
+  }
+
+  function renderCartridgeShelf() {
+    cartridgeGrid.innerHTML = "";
+    CATEGORIES.forEach((cat, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "cartridge-btn" + (idx === activeCatIdx ? " active" : "");
+      btn.style.setProperty("--cart-color", cat.color);
+      btn.style.setProperty("--cart-pill-ink", cat.pillInk);
+      btn.innerHTML = `
+        <div class="cart-top">
+          <span class="cart-name"><span class="cart-glyph">${cat.glyph}</span> ${cat.name}</span>
+          <span class="cart-slot-pill">${idx === activeCatIdx ? "PLUGGED IN" : cat.slot}</span>
+        </div>
+        <div class="cart-desc">${cat.desc}</div>
+      `;
+      btn.addEventListener("click", () => selectCategory(idx));
+      cartridgeGrid.appendChild(btn);
+    });
+  }
+
+  function renderQueueDots() {
+    const cards = currentCat().cards;
+    queueDots.innerHTML = `<span>Card</span>`;
+    cards.forEach((c, idx) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "q-dot" + (idx === activeCardIdx ? " active" : "");
+      b.textContent = String(idx + 1);
+      b.title = `${c.handle}: ${c.headline}`;
+      b.addEventListener("click", () => jumpToCard(idx));
+      queueDots.appendChild(b);
+    });
+  }
+
+  function renderFixLog(highlightId = null) {
+    fixlogCount.textContent = `${fixLog.length} open receipt${fixLog.length === 1 ? "" : "s"}`;
+    fixlogList.innerHTML = "";
+    fixLog.forEach((entry) => {
+      const el = document.createElement("div");
+      el.className = "fix-receipt" + (entry.id === highlightId ? " is-new" : "");
+      el.style.setProperty("--rc-color", entry.color);
+      el.innerHTML = `
+        <div class="fix-rc-top">
+          <span class="fix-rc-id">FIX #${String(entry.id).padStart(3, "0")} · ${entry.time}</span>
+          <span class="fix-rc-cat">${entry.category}</span>
+        </div>
+        <div class="fix-rc-change">${entry.cardRef} → ${entry.toLabel}</div>
+        <div class="fix-rc-note">${entry.note}</div>
+      `;
+      fixlogList.appendChild(el);
+    });
+  }
+
+  function buildBeltCardNode() {
+    const card = currentCard();
+    const eff = effectiveCardState(card);
+    const b = BANDS[eff.band];
+
+    cardsLayer.innerHTML = "";
+    const el = document.createElement("article");
+    el.className = "belt-card is-active";
+    el.id = "activeBeltCard";
+    el.style.left = "-180px";
+    el.style.setProperty("--active-border", resultShown ? b.hex : "#DFB968");
+    el.style.setProperty("--active-ring", resultShown ? b.glow : "rgba(223,185,104,0.34)");
+    el.innerHTML = `
+      <div class="belt-card-top">
+        <span class="belt-card-handle">
+          <span class="handle-avatar">${card.avatar}</span>
+          <span>${card.handle} · ${card.time}</span>
+        </span>
+        <span class="belt-card-stamp" id="cardStamp">○ Scanning…</span>
+      </div>
+      <p class="belt-card-body">${card.text}</p>
+      <div class="belt-card-meta">
+        <span class="belt-card-source">${card.source}</span>
+        <span>This card only</span>
+      </div>
+    `;
+    el.addEventListener("click", () => {
+      if (cycleTime < T_RESULT) {
+        cycleTime = T_RESULT;
+        syncFrame(0);
+      }
+    });
+    cardsLayer.appendChild(el);
+  }
+
+  function setScreenBand(bandKey, needlePos = null) {
+    const b = BANDS[bandKey] || BANDS.standby;
+    screenGlass.style.setProperty("--scr-accent", b.hex);
+    screenGlass.style.setProperty("--scr-fg", b.fg);
+    screenGlass.style.setProperty("--scr-glow", b.glow);
+    screenGlyph.textContent = b.glyph;
+
+    const pos = needlePos !== null ? needlePos : b.pos;
+    curveNeedle.style.left = `${pos}%`;
+    curveNeedle.style.setProperty("--needle-color", b.hex);
+    curveReadout.textContent = `${b.glyph} ${b.label.toUpperCase()}`;
+    curveReadout.style.color = b.hex;
+
+    curveStopEls.forEach(el => el.classList.toggle("is-hit", el.dataset.stop === bandKey));
+
+    beamStopTop.setAttribute("stop-color", b.hex);
+    beamStopBot.setAttribute("stop-color", b.hex);
+    peekCaptionBar.style.setProperty("--peek-border", b.hex);
+  }
+
+  function resetScreenForCard() {
+    const card = currentCard();
+    setScreenBand("standby", 12);
+    screenKicker.textContent = `${currentCat().name} · Checking…`;
+    screenBadge.textContent = "This card only";
+    screenHeadline.textContent = "Gliding card under the glass window…";
+    whyChips.innerHTML = `<span class="why-chip">○ Reading 5 check-lights one by one</span>`;
+    lightsProgress.textContent = "0 / 5";
+    screenPostRef.textContent = card.handle;
+
+    lightsList.innerHTML = "";
+    card.lights.forEach((l, i) => {
+      const li = document.createElement("li");
+      li.className = "light-row";
+      li.id = `lightRow-${i}`;
+      const gl = BANDS[l.kind].glyph;
+      li.innerHTML = `<span class="light-glyph ${l.kind}">${gl}</span><span>${l.text}</span>`;
+      lightsList.appendChild(li);
+    });
+
+    windowLampNodes.forEach((g) => {
+      g.querySelector(".lamp-bulb").setAttribute("fill", "#202531");
+      g.querySelector(".lamp-halo").setAttribute("opacity", "0");
+      const txt = g.querySelector(".lamp-glyph-svg");
+      txt.textContent = "○";
+      txt.setAttribute("fill", "#6F7788");
+    });
+    leftTipLed.setAttribute("fill", "#AFE168");
+    rightTipLed.setAttribute("fill", "#AFE168");
+    leftTipHalo.setAttribute("fill", "#AFE168");
+    rightTipHalo.setAttribute("fill", "#AFE168");
+    peekCaptionBar.textContent = "Glass window: waiting for card…";
+    stageStatus.textContent = `Scanning card ${activeCardIdx + 1} of ${currentCat().cards.length}…`;
+  }
+
+  function revealLight(idx) {
+    const card = currentCard();
+    const light = card.lights[idx];
+    if (!light) return;
+    const b = BANDS[light.kind] || BANDS.meadow;
+
+    const row = document.getElementById(`lightRow-${idx}`);
+    if (row) row.classList.add("lit");
+    lightsProgress.textContent = `${idx + 1} / 5`;
+
+    const g = windowLampNodes[idx];
+    if (g) {
+      g.querySelector(".lamp-bulb").setAttribute("fill", b.hex);
+      g.querySelector(".lamp-halo").setAttribute("fill", b.hex);
+      g.querySelector(".lamp-halo").setAttribute("opacity", "0.55");
+      const txt = g.querySelector(".lamp-glyph-svg");
+      txt.textContent = b.glyph;
+      txt.setAttribute("fill", b.fg);
+    }
+
+    const partialPos = 10 + ((idx + 1) / 5) * (effectiveCardState(card).curvePos - 10);
+    curveNeedle.style.left = `${Math.max(7, Math.min(94, partialPos))}%`;
+    curveNeedle.style.setProperty("--needle-color", b.hex);
+
+    peekCaptionBar.textContent = `Light ${idx + 1}: ${b.glyph} ${light.text}`;
+    peekCaptionBar.style.setProperty("--peek-border", b.hex);
+    playClick(540 + idx * 58);
+  }
+
+  function revealScreenResult(playSound = true) {
+    const card = currentCard();
+    const eff = effectiveCardState(card);
+    const b = BANDS[eff.band];
+
+    setScreenBand(eff.band, eff.curvePos);
+    screenKicker.textContent = eff.overridden
+      ? `${currentCat().name} · Corrected by you`
+      : `${currentCat().name} · ${b.label}`;
+    screenBadge.textContent = eff.overridden ? `Open Fix #${String(eff.fixId).padStart(3, "0")}` : "This card only";
+    screenHeadline.textContent = eff.headline;
+
+    whyChips.innerHTML = "";
+    eff.chips.forEach((ch) => {
+      const s = document.createElement("span");
+      s.className = "why-chip";
+      s.textContent = ch;
+      whyChips.appendChild(s);
+    });
+
+    leftTipLed.setAttribute("fill", b.hex);
+    rightTipLed.setAttribute("fill", b.hex);
+    leftTipHalo.setAttribute("fill", b.hex);
+    rightTipHalo.setAttribute("fill", b.hex);
+
+    peekCaptionBar.textContent = eff.overridden
+      ? `Updated by you → ${b.glyph} ${eff.headline}`
+      : `All 5 lights checked → ${b.glyph} ${eff.headline}`;
+    stageStatus.textContent = `Result ready · ${b.glyph} ${eff.headline}`;
+
+    const stamp = document.getElementById("cardStamp");
+    const cardEl = document.getElementById("activeBeltCard");
+    if (stamp) {
+      stamp.textContent = eff.overridden ? `${b.glyph} Updated by you` : `${b.glyph} ${b.label}`;
+      stamp.style.setProperty("--stamp-bg", b.hex);
+      stamp.style.setProperty("--stamp-fg", b.fg);
+    }
+    if (cardEl) {
+      cardEl.style.setProperty("--active-border", b.hex);
+      cardEl.style.setProperty("--active-ring", b.glow);
+    }
+
+    if (playSound) playChime(eff.band);
+  }
+
+  function selectCategory(idx) {
+    activeCatIdx = idx;
+    activeCardIdx = 0;
+    cartSnapAnim = 1.0;
+    closeOverrideDrawer();
+    const cat = currentCat();
+    cartBody.setAttribute("fill", cat.color);
+    cartLabelSvg.textContent = cat.short;
+    cartLabelSvg.setAttribute("fill", cat.pillInk);
+    activeCartNote.textContent = `Cartridge loaded: ${cat.name}`;
+    renderCartridgeShelf();
+    renderQueueDots();
+    startCardCycle();
+    playClick(760);
+  }
+
+  function jumpToCard(idx) {
+    activeCardIdx = idx;
+    closeOverrideDrawer();
+    renderQueueDots();
+    startCardCycle();
+  }
+
+  function startCardCycle() {
+    cycleTime = 0;
+    litCount = 0;
+    resultShown = false;
+    buildBeltCardNode();
+    resetScreenForCard();
+    syncFrame(0);
+  }
+
+  function openOverrideDrawer() {
+    const cat = currentCat();
+    const card = currentCard();
+    const eff = effectiveCardState(card);
+    isPlaying = false;
+    updatePlayBtn();
+
+    while (litCount < 5) { revealLight(litCount); litCount++; }
+    if (!resultShown) { resultShown = true; revealScreenResult(false); }
+
+    overrideChoices.innerHTML = "";
+    cat.overrideOptions.forEach((opt, i) => {
+      const gl = BANDS[opt.band].glyph;
+      const lbl = document.createElement("label");
+      lbl.className = "choice-opt";
+      lbl.innerHTML = `
+        <input type="radio" name="overrideChoice" value="${i}">
+        <span>${gl} ${opt.headline}</span>
+      `;
+      overrideChoices.appendChild(lbl);
+    });
+    const radios = Array.from(overrideChoices.querySelectorAll("input[type=radio]"));
+    const diffIdx = cat.overrideOptions.findIndex(o => o.band !== eff.band);
+    const pick = radios[diffIdx >= 0 ? diffIdx : 0];
+    if (pick) pick.checked = true;
+    const pickedOpt = cat.overrideOptions[diffIdx >= 0 ? diffIdx : 0];
+    overrideNote.value = pickedOpt ? pickedOpt.noteHint : "";
+
+    overrideChoices.onchange = (ev) => {
+      const idx = Number(ev.target.value);
+      if (cat.overrideOptions[idx]) overrideNote.value = cat.overrideOptions[idx].noteHint;
+    };
+
+    overrideDrawer.classList.add("open");
+    playClick(520);
+  }
+
+  function closeOverrideDrawer() {
+    overrideDrawer.classList.remove("open");
+  }
+
+  function submitOverride() {
+    const cat = currentCat();
+    const card = currentCard();
+    const chosenRadio = overrideChoices.querySelector("input[type=radio]:checked");
+    const optIdx = chosenRadio ? Number(chosenRadio.value) : 0;
+    const opt = cat.overrideOptions[optIdx] || cat.overrideOptions[0];
+    const b = BANDS[opt.band];
+    const userNote = overrideNote.value.trim() || "Marked by reader so the scanner checks this better next time.";
+
+    const nextId = (fixLog[0]?.id || 41) + 1;
+    overrides.set(card.id, {
+      band: opt.band,
+      headline: opt.headline,
+      chips: [`${b.glyph} Updated immediately by you`, `Logged publicly as Fix #${String(nextId).padStart(3, "0")}`, "Never labels people or outlets"],
+      note: userNote,
+      fixId: nextId
+    });
+
+    fixLog.unshift({
+      id: nextId,
+      category: cat.name,
+      cardRef: card.handle,
+      toLabel: `${b.glyph} ${opt.headline}`,
+      color: b.hex,
+      note: userNote,
+      time: "Just now · Open"
+    });
+
+    renderFixLog(nextId);
+    revealScreenResult(true);
+    closeOverrideDrawer();
+  }
+
+  function easeOutCubic(x) { return 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 3); }
+  function easeInCubic(x) { const c = Math.max(0, Math.min(1, x)); return c * c * c; }
+
+  function syncFrame(dt) {
+    const stageWidth = document.getElementById("conveyorStage").clientWidth || 760;
+    const beltMoving = isPlaying && (cycleTime < T_ARRIVE || cycleTime >= T_LEAVE_START);
+
+    if (beltMoving) {
+      beltOffset = (beltOffset + dt * 135 * speed) % 28;
+      rollerAngle = (rollerAngle + dt * 240 * speed) % 360;
+    }
+
+    cleatNodes.forEach((node, i) => {
+      node.setAttribute("x", String(44 + i * 28 + beltOffset));
+    });
+    leftRoller.setAttribute("transform", `translate(56, 370) rotate(${rollerAngle})`);
+    rightRoller.setAttribute("transform", `translate(704, 370) rotate(${rollerAngle})`);
+
+    if (cartSnapAnim > 0) {
+      cartSnapAnim = Math.max(0, cartSnapAnim - dt * 4.5);
+      const lift = Math.sin(cartSnapAnim * Math.PI * 0.5) * 20;
+      pluggedCartridge.setAttribute("transform", `translate(380, ${74 - lift})`);
+    } else {
+      pluggedCartridge.setAttribute("transform", `translate(380, 74)`);
+    }
+
+    const cardEl = document.getElementById("activeBeltCard");
+    if (cardEl) {
+      let cx = stageWidth * 0.5;
+      if (cycleTime < T_ARRIVE) {
+        const p = easeOutCubic(cycleTime / T_ARRIVE);
+        cx = -165 + (stageWidth * 0.5 + 165) * p;
+      } else if (cycleTime >= T_LEAVE_START) {
+        const p = easeInCubic((cycleTime - T_LEAVE_START) / (T_CYCLE - T_LEAVE_START));
+        cx = stageWidth * 0.5 + (stageWidth * 0.5 + 210) * p;
+      }
+      cardEl.style.left = `${cx}px`;
+    }
+
+    if (cycleTime >= T_ARRIVE) {
+      const targetLit = Math.min(5, Math.floor((cycleTime - T_ARRIVE) / T_LIGHT_STEP) + 1);
+      while (litCount < targetLit) {
+        revealLight(litCount);
+        litCount++;
+      }
+    }
+
+    if (cycleTime >= T_LIGHTS_DONE && cycleTime < T_RESULT) {
+      const p = (cycleTime - T_LIGHTS_DONE) / (T_RESULT - T_LIGHTS_DONE);
+      const len = signalCable.getTotalLength();
+      const pt = signalCable.getPointAtLength(len * p);
+      const eff = effectiveCardState(currentCard());
+      cablePulse.setAttribute("cx", String(pt.x));
+      cablePulse.setAttribute("cy", String(pt.y));
+      cablePulse.setAttribute("fill", BANDS[eff.band].hex);
+      cablePulse.setAttribute("opacity", "0.95");
+    } else {
+      cablePulse.setAttribute("opacity", "0");
+    }
+
+    if (cycleTime >= T_RESULT && !resultShown) {
+      resultShown = true;
+      revealScreenResult(true);
+    }
+
+    const nowSec = performance.now() / 1000;
+    let wingAngle = 25 + Math.sin(nowSec * 2.2) * 3.5;
+    let beamOp = 0.14;
+    if (cycleTime >= T_ARRIVE && cycleTime < T_RESULT) {
+      wingAngle = 16 + Math.sin((cycleTime - T_ARRIVE) * 14.5) * 7.5;
+      beamOp = 0.55 + Math.sin(nowSec * 8) * 0.08;
+    } else if (resultShown) {
+      const bnd = effectiveCardState(currentCard()).band;
+      wingAngle = (bnd === "ochre" || bnd === "rose")
+        ? 42 + Math.sin(nowSec * 4.5) * 3
+        : 22 + Math.sin(nowSec * 2.0) * 2.5;
+      beamOp = 0.25;
+    }
+    leftWing.setAttribute("transform", `translate(292, 82) rotate(${-wingAngle})`);
+    rightWing.setAttribute("transform", `translate(468, 82) rotate(${wingAngle})`);
+    scanBeam.setAttribute("opacity", String(beamOp));
+  }
+
+  function tick(ts) {
+    if (lastTs === null) lastTs = ts;
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+
+    if (isPlaying) {
+      cycleTime += dt * speed;
+      if (cycleTime >= T_CYCLE) {
+        activeCardIdx = (activeCardIdx + 1) % currentCat().cards.length;
+        renderQueueDots();
+        startCardCycle();
+      }
+    }
+    syncFrame(dt);
+    requestAnimationFrame(tick);
+  }
+
+  function updatePlayBtn() {
+    const btn = document.getElementById("playPauseBtn");
+    btn.textContent = isPlaying ? "⏸ Pause Belt" : "▶ Play Belt";
+    liveLed.classList.toggle("paused", !isPlaying);
+  }
+
+  document.getElementById("playPauseBtn").addEventListener("click", () => {
+    isPlaying = !isPlaying;
+    updatePlayBtn();
+    playClick(isPlaying ? 680 : 440);
+  });
+
+  document.getElementById("stepNextBtn").addEventListener("click", () => {
+    activeCardIdx = (activeCardIdx + 1) % currentCat().cards.length;
+    closeOverrideDrawer();
+    renderQueueDots();
+    startCardCycle();
+    playClick(640);
+  });
+
+  document.getElementById("rescanBtn").addEventListener("click", () => {
+    closeOverrideDrawer();
+    startCardCycle();
+    playClick(580);
+  });
+
+  document.querySelectorAll(".speed-opt").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      speed = Number(btn.dataset.speed) || 1;
+      document.querySelectorAll(".speed-opt").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      playClick(700);
+    });
+  });
+
+  document.getElementById("soundToggle").addEventListener("click", (ev) => {
+    audioEnabled = !audioEnabled;
+    const btn = ev.currentTarget;
+    btn.setAttribute("aria-pressed", String(audioEnabled));
+    document.getElementById("soundIcon").textContent = audioEnabled ? "🔊" : "🔈";
+    document.getElementById("soundLabel").textContent = audioEnabled ? "Sound: On" : "Sound: Off";
+    if (audioEnabled) playChime("meadow");
+  });
+
+  wrongBtn.addEventListener("click", openOverrideDrawer);
+  document.getElementById("cancelOverrideBtn").addEventListener("click", closeOverrideDrawer);
+  document.getElementById("submitOverrideBtn").addEventListener("click", submitOverride);
+
+  window.__pkeDemo = {
+    selectCategory,
+    jumpToCard,
+    openOverrideDrawer,
+    submitOverride,
+    setCycleTime(t) {
+      isPlaying = false;
+      updatePlayBtn();
+      cycleTime = t;
+      syncFrame(0);
+    }
+  };
+
+  renderCartridgeShelf();
+  renderQueueDots();
+  renderFixLog();
+  selectCategory(0);
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

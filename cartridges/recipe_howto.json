@@ -1,0 +1,18 @@
+{
+  "schema": "pke-cartridge-v1",
+  "id": "recipe_howto",
+  "name": "Recipe & How-To",
+  "tagline": "Everyday sorting: clear ingredients and real cook times vs. missing steps and endless scroll.",
+  "never_labels_outlets": true,
+  "lights": [
+    {"id": "amounts", "label": "Exact amounts listed", "what_it_checks": "Measurements given clearly up front."},
+    {"id": "timings", "label": "Real cook times per step", "what_it_checks": "Concrete minutes/seconds included."},
+    {"id": "heat", "label": "Heat or temp named", "what_it_checks": "Oven temp or burner level specified."},
+    {"id": "order", "label": "Clear step-by-step order", "what_it_checks": "Steps flow without missing key actions."},
+    {"id": "no_pad", "label": "Zero long filler before step 1", "what_it_checks": "Gets straight to the recipe."}
+  ],
+  "sample_cards": [
+    {"card_id": "rh_01", "text": "Crispy Garlic Noodles — Boil 6 min, sizzle 4 cloves in 2 tbsp oil on med-low 90 sec, toss with soy & pasta water.", "band": 3, "summary": "Clear steps & real timings", "lights_on": [true, true, true, true, true]},
+    {"card_id": "rh_02", "text": "My aunt's autumn porch memory... (9 paragraphs) ...bake until golden!", "band": 1, "summary": "Missing oven temp & bake time", "lights_on": [false, false, false, true, false]}
+  ]
+}

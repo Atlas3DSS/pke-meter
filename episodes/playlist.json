@@ -1,0 +1,70 @@
+{
+  "title": "PKE-01 Pocket Scanner — Show-Not-Tell Demo & 3-Episode Playlist",
+  "description": "Plain-English interactive demo and 3 short-form videos (all under 90 seconds) showing how the open check-light scanner works across any category you plug in, without labeling people or outlets.",
+  "interactive_demo": "../index.html",
+  "color_picker": "../my_kaleidoscope.html",
+  "palette": {
+    "name": "Kaleidoscope #2 (Mirror-Fold D2)",
+    "studio_backdrop": "#F9F6EF",
+    "instrument_chassis": "#15181F",
+    "bands": [
+      { "id": "quiet_real",   "label": "Quiet / Real", "hex": "#A44CA3", "glyph": "○" },
+      { "id": "second_look",  "label": "Second Look",  "hex": "#FB88A3", "glyph": "◆" },
+      { "id": "wave_spike",   "label": "Wave Spike",   "hex": "#B08E1E", "glyph": "≡" },
+      { "id": "clear_match",  "label": "Clear Match",  "hex": "#AFE168", "glyph": "●" }
+    ]
+  },
+  "episodes": [
+    {
+      "episode": 1,
+      "id": "ep01",
+      "title": "What Is This Little Scanner?",
+      "file": "ep01_what_it_does.mp4",
+      "duration_sec": 74.0,
+      "size_bytes": 5428114,
+      "width": 1280,
+      "height": 720,
+      "fps": 30,
+      "video_codec": "h264",
+      "pix_fmt": "yuv420p",
+      "audio_codec": "aac",
+      "audio_sample_rate": 48000,
+      "audio_channels": 2,
+      "summary": "Humble peer opening and full conveyor tour across four plug-in categories (Recipes & How-To, Quote & Source, Crowd vs. Copy-Paste, Calm vs. Ragebait), showing each card checked fresh on its own without labeling people or outlets."
+    },
+    {
+      "episode": 2,
+      "id": "ep02",
+      "title": "No Black Box — See Every Light",
+      "file": "ep02_no_black_box.mp4",
+      "duration_sec": 72.0,
+      "size_bytes": 6272235,
+      "width": 1280,
+      "height": 720,
+      "fps": 30,
+      "video_codec": "h264",
+      "pix_fmt": "yuv420p",
+      "audio_codec": "aac",
+      "audio_sample_rate": 48000,
+      "audio_channels": 2,
+      "summary": "Zooms directly inside the scanner's glass peek window so every check-light clicks on one by one in plain English, explaining why missing context glows Blossom-Rose for a Second Look rather than a bossy FAKE stamp, plus a quick look at picking your own colors."
+    },
+    {
+      "episode": 3,
+      "id": "ep03",
+      "title": "Got It Wrong? Tell Us.",
+      "file": "ep03_tell_us_when_wrong.mp4",
+      "duration_sec": 73.0,
+      "size_bytes": 4921858,
+      "width": 1280,
+      "height": 720,
+      "fps": 30,
+      "video_codec": "h264",
+      "pix_fmt": "yuv420p",
+      "audio_codec": "aac",
+      "audio_sample_rate": 48000,
+      "audio_channels": 2,
+      "summary": "Shows a neighborhood band inside joke fooling the scanner at first glance, hitting the 'Think it got this wrong? Tell us!' button, flipping the local screen immediately to Orchid-Plum, and logging Fix #042 transparently into the Open Fix Log."
+    }
+  ]
+}

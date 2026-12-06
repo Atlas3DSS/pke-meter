@@ -1,0 +1,6 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+episodes/qa_frames/
+episodes/render/*_audio.wav
+episodes/.*.tmp.mp4

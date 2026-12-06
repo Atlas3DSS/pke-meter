@@ -1,0 +1,18 @@
+{
+  "schema": "pke-cartridge-v1",
+  "id": "quote_source",
+  "name": "Quote & Source",
+  "tagline": "Checks whether a quoted line actually matches its linked clip or drops half the sentence.",
+  "never_labels_outlets": true,
+  "lights": [
+    {"id": "link_live", "label": "Link opens a real clip", "what_it_checks": "Linked source resolves cleanly."},
+    {"id": "exact_words", "label": "Quoted words match source", "what_it_checks": "Quoted wording appears in linked clip."},
+    {"id": "same_speaker", "label": "Same speaker shown", "what_it_checks": "Speaker attribution matches clip."},
+    {"id": "full_sentence", "label": "Full sentence kept intact", "what_it_checks": "No reversing clause clipped right before or after."},
+    {"id": "card_only", "label": "Checks this card only", "what_it_checks": "Never tags people or outlets."}
+  ],
+  "sample_cards": [
+    {"card_id": "qs_01", "text": "We fixed the south trail bridge this morning — bikes and strollers are good to go.", "band": 3, "summary": "Matches the linked clip", "lights_on": [true, true, true, true, true]},
+    {"card_id": "qs_02", "text": "The head baker says sourdough is 'basically ruined' at home.", "band": 1, "summary": "Leaves out: '...if you slice it while it's steaming hot!'", "lights_on": [true, true, true, false, true]}
+  ]
+}
