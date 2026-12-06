@@ -217,6 +217,44 @@
           [17.2, "ochre"], [36.2, "plum"], [54.2, "meadow"], [66.5, "meadow"]
         ]
       }
+    },
+
+    "ep04": {
+      "id": "ep04",
+      "filename": "ep04_make_it_yours.mp4",
+      "epTag": "EPISODE 04 OF 04",
+      "title": "Make It Yours — Your Colors, Your Dial",
+      "subtitle": "Your favorite colors. Your own taste. Nothing forced on you.",
+      "duration": 73.0,
+      "nextTitle": "OPEN LIGHTS. YOUR COLORS. YOUR DIAL.",
+      "captions": [
+        { "start": 0.6,  "end": 4.5,  "accent": "#AFE168", "text": "Nobody wants someone else's corporate colors — or someone else's taste — forced on them." },
+        { "start": 4.8,  "end": 9.4,  "accent": "#FB88A3", "text": "So we made the whole scanner yours to shape — starting with the colors right on your device." },
+        { "start": 9.8,  "end": 15.2, "accent": "#EA6231", "text": "Point at a favorite shade or drop any photo — your mug, your dog, a sunset — and tap a color." },
+        { "start": 15.5, "end": 20.2, "accent": "#F3CA2C", "text": "Boom — the local kaleidoscope spins out four balanced scanner lights right away." },
+        { "start": 20.5, "end": 24.8, "accent": "#785AD4", "text": "Your photo stays 100% on your device. Nothing is uploaded, tracked, or stored." },
+        { "start": 25.2, "end": 31.8, "accent": "#F3CA2C", "text": "Now show it your taste. Tap three kinds of posts you genuinely love seeing in your feed..." },
+        { "start": 32.1, "end": 38.8, "accent": "#FB80CA", "text": "...and tap three kinds of fluff or time-wasters you're tired of scrolling past." },
+        { "start": 39.1, "end": 44.1, "accent": "#F3CA2C", "text": "Your scanner dial tunes its lights to your day — straight to what you actually care about." },
+        { "start": 44.4, "end": 48.2, "accent": "#AFE168", "text": "And real quote-to-clip checks stay anchored and honest — never bent by personal taste." },
+        { "start": 48.6, "end": 54.4, "accent": "#785AD4", "text": "Love how your scanner looks? You can optionally share it to the Open Wall." },
+        { "start": 54.7, "end": 60.8, "accent": "#F3CA2C", "text": "It shares ONLY your four color codes or cartridge preset — zero photos, zero history." },
+        { "start": 61.1, "end": 66.6, "accent": "#AFE168", "text": "Everyday people and developers can snap your colors or cartridge right into their scanner." },
+        { "start": 67.0, "end": 72.4, "accent": "#F3CA2C", "text": "Your colors, your dial, open lights for everyone. Go make the scanner yours." }
+      ],
+      "audio": {
+        "beltRanges": [],
+        "cartSnaps": [14.5, 41.2, 55.2],
+        "ticks": [
+          [13.8, 2], [15.0, 0], [15.4, 1], [15.8, 2], [16.2, 3],
+          [27.8, 0], [30.2, 1], [32.6, 2],
+          [35.4, 1], [37.6, 2], [39.8, 3],
+          [54.8, 4]
+        ],
+        "chimes": [
+          [16.8, "meadow"], [33.2, "plum"], [41.5, "meadow"], [55.6, "plum"], [67.4, "meadow"]
+        ]
+      }
     }
   }
 }

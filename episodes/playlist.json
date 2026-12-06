@@ -1,6 +1,6 @@
 {
-  "title": "PKE-01 Pocket Scanner — Show-Not-Tell Demo & 3-Episode Playlist",
-  "description": "Plain-English interactive demo and 3 short-form videos (all under 90 seconds) showing how the open check-light scanner works across any category you plug in, without labeling people or outlets.",
+  "title": "PKE-01 Pocket Scanner — Show-Not-Tell Demo & 4-Episode Playlist",
+  "description": "Plain-English interactive demo and 4 short-form videos (all under 90 seconds) showing how the open check-light scanner works across any category, lets you spin your own colors and dial, and never labels people or outlets.",
   "interactive_demo": "../index.html",
   "color_picker": "../my_kaleidoscope.html",
   "palette": {
@@ -65,6 +65,23 @@
       "audio_sample_rate": 48000,
       "audio_channels": 2,
       "summary": "Shows a neighborhood band inside joke fooling the scanner at first glance, hitting the 'Think it got this wrong? Tell us!' button, flipping the local screen immediately to Orchid-Plum, and logging Fix #042 transparently into the Open Fix Log."
+    },
+    {
+      "episode": 4,
+      "id": "ep04",
+      "title": "Make It Yours — Your Colors, Your Dial",
+      "file": "ep04_make_it_yours.mp4",
+      "duration_sec": 73.0,
+      "size_bytes": 4588165,
+      "width": 1280,
+      "height": 720,
+      "fps": 30,
+      "video_codec": "h264",
+      "pix_fmt": "yuv420p",
+      "audio_codec": "aac",
+      "audio_sample_rate": 48000,
+      "audio_channels": 2,
+      "summary": "Shows tapping a color off a favorite mug photo to spin 4 balanced personal scanner lights locally (zero photo bytes uploaded), tapping 3 loved post types and 3 time-wasters to tune your personal dial while keeping literal quote checks honest, and optionally sharing only 4 color codes or a preset to the Append-Only Open Wall."
     }
   ]
 }

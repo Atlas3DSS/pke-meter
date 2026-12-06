@@ -882,6 +882,307 @@
     transform: scale(0.4);
   }
 
+  /* ── Episode 4 Views (Make It Yours: Photo->Colors, Taste Dial, Append-Only Open Wall) ── */
+  .ep4-view {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    gap: 18px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .ep4-card-light {
+    background: #FFFFFF;
+    border: 1.8px solid var(--border-soft);
+    border-radius: 22px;
+    padding: 18px 20px;
+    box-shadow: 0 12px 30px rgba(21,24,31,0.08);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ep4-card-dark {
+    background: var(--chassis);
+    color: #F9F6EF;
+    border: 2px solid var(--chassis-edge);
+    border-radius: 22px;
+    padding: 18px 20px;
+    box-shadow: 0 16px 36px rgba(21,24,31,0.28);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ep4-sec-kicker {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: 4px;
+  }
+  .ep4-card-dark .ep4-sec-kicker { color: #9FA8B9; }
+
+  .ep4-sec-title {
+    margin: 0 0 12px;
+    font-family: var(--font-display);
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+  }
+
+  .photo-stage-box {
+    position: relative;
+    flex: 1;
+    border-radius: 16px;
+    background: linear-gradient(180deg, #FDF6E8 0%, #F4E7D1 100%);
+    border: 2px solid #DFD5C2;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .privacy-pill {
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #15181F;
+    color: #F9F6EF;
+    border: 1.5px solid #353D50;
+    border-radius: 12px;
+    padding: 9px 14px;
+    font-size: 12.6px;
+    font-weight: 700;
+  }
+
+  .sample-loupe {
+    position: absolute;
+    width: 66px; height: 66px;
+    border-radius: 50%;
+    border: 4px solid #FFFFFF;
+    box-shadow: 0 0 0 3px #15181F, 0 8px 24px rgba(21,24,31,0.4);
+    background: #EA6231;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #15181F;
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.7);
+  }
+
+  .boom-ring {
+    position: absolute;
+    width: 110px; height: 110px;
+    border-radius: 50%;
+    border: 6px dashed #F3CA2C;
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.5);
+  }
+
+  .ep4-band-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .ep4-band-tile {
+    border-radius: 13px;
+    padding: 12px 10px 10px;
+    text-align: center;
+    font-weight: 800;
+    border: 2px solid rgba(255,255,255,0.14);
+  }
+  .ep4-band-glyph { font-size: 20px; line-height: 1; margin-bottom: 5px; }
+  .ep4-band-name { font-size: 11.4px; margin-bottom: 2px; }
+  .ep4-band-hex { font-family: var(--font-mono); font-size: 10.2px; opacity: 0.86; }
+
+  /* Part 2: Taste Dial 3-column workbench */
+  .taste-col {
+    flex: 1;
+    background: #FFFFFF;
+    border: 1.8px solid var(--border-soft);
+    border-radius: 20px;
+    padding: 15px 16px;
+    box-shadow: 0 10px 26px rgba(21,24,31,0.07);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .taste-card {
+    background: #FAF8F3;
+    border: 2px solid #DED6C7;
+    border-radius: 13px;
+    padding: 12px 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    position: relative;
+  }
+  .taste-card.picked-love {
+    background: #FFF9DF;
+    border-color: #F3CA2C;
+    box-shadow: 0 6px 16px rgba(243,202,44,0.22);
+  }
+  .taste-card.picked-skip {
+    background: #FFEAF6;
+    border-color: #FB80CA;
+    box-shadow: 0 6px 16px rgba(251,128,202,0.22);
+  }
+  .taste-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .taste-pill {
+    font-size: 10.6px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #E8E1D4;
+    color: #555D6D;
+    white-space: nowrap;
+  }
+  .taste-card.picked-love .taste-pill { background: #F3CA2C; color: #15181F; }
+  .taste-card.picked-skip .taste-pill { background: #FB80CA; color: #15181F; }
+  .taste-card-sub {
+    font-size: 12.2px;
+    line-height: 1.35;
+    color: var(--ink-muted);
+  }
+
+  .dial-panel {
+    width: 422px;
+    background: var(--chassis);
+    color: #F9F6EF;
+    border: 2px solid var(--chassis-edge);
+    border-radius: 20px;
+    padding: 15px 17px;
+    box-shadow: 0 16px 36px rgba(21,24,31,0.28);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .dial-knob-wrap {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: #0F1219;
+    border: 1.5px solid #2A303E;
+    border-radius: 14px;
+    padding: 12px 14px;
+  }
+
+  .truth-lock-box {
+    background: #1B241A;
+    border: 2px solid #AFE168;
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 12.2px;
+    line-height: 1.35;
+    color: #EDF8DD;
+  }
+
+  /* Part 3: Append-Only Open Wall */
+  .share-slip {
+    background: #0E1016;
+    border: 1.5px solid #2E3546;
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .zero-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .zero-chip {
+    background: #1B202C;
+    border: 1px solid #323A4E;
+    border-radius: 9px;
+    padding: 7px 8px;
+    text-align: center;
+    font-size: 11.4px;
+    font-weight: 700;
+    color: #D7DDEB;
+  }
+  .zero-chip b { display: block; font-size: 15px; color: #AFE168; }
+
+  .share-wall-btn {
+    border: 2px solid #F3CA2C;
+    background: linear-gradient(180deg, #FFF7D4 0%, #F5D44E 100%);
+    color: #15181F;
+    border-radius: 13px;
+    padding: 12px 16px;
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 700;
+    text-align: center;
+    box-shadow: 0 3px 0 #A8840E;
+  }
+  .share-wall-btn.pressed { transform: translateY(2px) scale(0.985); box-shadow: 0 1px 0 #A8840E; }
+
+  .wall-item {
+    background: #FAF8F3;
+    border: 1.8px solid #DFD7C8;
+    border-radius: 15px;
+    padding: 12px 15px;
+    margin-bottom: 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .wall-item.hero-new {
+    background: #FFFDF2;
+    border: 2.5px solid #F3CA2C;
+    box-shadow: 0 10px 24px rgba(243,202,44,0.22);
+  }
+  .wall-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .wall-snap-pill {
+    font-size: 11.2px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--chassis);
+    color: #F9F6EF;
+  }
+  .wall-swatches {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 7px;
+  }
+  .wall-sw {
+    height: 26px;
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 10.4px;
+    font-weight: 700;
+  }
+
   /* ── Title Card & End Slate Overlays (extended slightly to cover outer studio box shadows cleanly) ── */
   .slate-overlay {
     position: absolute;
@@ -922,8 +1223,8 @@
   .slate-title {
     margin: 0 0 12px;
     font-family: var(--font-display);
-    font-size: 46px;
-    line-height: 1.12;
+    font-size: 40px;
+    line-height: 1.15;
     font-weight: 700;
     letter-spacing: -0.02em;
   }
@@ -1353,7 +1654,296 @@
       </div>
     </div>
 
-    <!-- Animated Warm Studio Pointer Cursor (Ep 3) -->
+    <!-- Episode 4 Part 1: Point at Favorite Color / Drop Any Photo -> BOOM! -->
+    <div class="ep4-view" id="ep4ColorView">
+      <div class="ep4-card-light" style="width:578px">
+        <div class="ep4-sec-kicker">STEP 1 · PICK ANY FAVORITE SHADE OR DROP A PHOTO</div>
+        <h2 class="ep4-sec-title">Tap a color right off your favorite mug</h2>
+        <div class="photo-stage-box" id="ep4PhotoStage">
+          <!-- Cute handcrafted vector studio photo: Sunlit desk + painted sunrise mug + potted plant -->
+          <svg viewBox="0 0 530 330" width="100%" height="100%">
+            <defs>
+              <linearGradient id="sunWall" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#FFF9EB"/>
+                <stop offset="100%" stop-color="#F2DFC0"/>
+              </linearGradient>
+              <linearGradient id="deskWood" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#DFC49E"/>
+                <stop offset="100%" stop-color="#C8A679"/>
+              </linearGradient>
+            </defs>
+            <!-- Cozy sunlit background + window light beam -->
+            <rect width="530" height="330" fill="url(#sunWall)"/>
+            <polygon points="0,0 240,0 380,250 110,250" fill="#FFFFFF" opacity="0.34"/>
+            <!-- Wooden tabletop -->
+            <rect x="0" y="242" width="530" height="88" fill="url(#deskWood)"/>
+            <line x1="0" y1="242" x2="530" y2="242" stroke="#B79263" stroke-width="2.5"/>
+
+            <!-- Cozy potted plant on left -->
+            <ellipse cx="116" cy="264" rx="54" ry="12" fill="#7D5E38" opacity="0.22"/>
+            <path d="M 116 184 C 82 146, 56 122, 66 96 C 84 96, 108 134, 118 176 Z" fill="#5A9A68" stroke="#15181F" stroke-width="2"/>
+            <path d="M 118 182 C 118 128, 128 76, 152 68 C 164 90, 152 138, 124 180 Z" fill="#78B87C" stroke="#15181F" stroke-width="2"/>
+            <path d="M 122 184 C 154 152, 184 140, 196 154 C 186 178, 154 190, 124 188 Z" fill="#4D895B" stroke="#15181F" stroke-width="2"/>
+            <path d="M 78 186 L 154 186 L 144 260 C 142 266, 90 266, 88 260 Z" fill="#C97954" stroke="#15181F" stroke-width="2.2"/>
+            <rect x="72" y="176" width="88" height="16" rx="6" fill="#D88862" stroke="#15181F" stroke-width="2.2"/>
+
+            <!-- Hero Hand-Painted Ceramic Sunrise Coffee Mug -->
+            <ellipse cx="332" cy="268" rx="88" ry="16" fill="#7D5E38" opacity="0.24"/>
+            <!-- Soft warm steam curls -->
+            <path d="M 304 94 C 296 76, 314 66, 306 48" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity="0.8"/>
+            <path d="M 336 88 C 328 70, 346 60, 338 42" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity="0.8"/>
+            <!-- Mug handle -->
+            <path d="M 404 146 C 454 146, 454 226, 404 226" fill="none" stroke="#15181F" stroke-width="22" stroke-linecap="round"/>
+            <path d="M 404 146 C 454 146, 454 226, 404 226" fill="none" stroke="#F9F6EF" stroke-width="15" stroke-linecap="round"/>
+            <!-- Mug glazed ceramic body with hand-painted sunrise bands -->
+            <clipPath id="mugClip">
+              <rect x="256" y="114" width="152" height="148" rx="22"/>
+            </clipPath>
+            <g clip-path="url(#mugClip)">
+              <rect x="256" y="114" width="152" height="44" fill="#785AD4"/>
+              <path d="M 250 156 Q 294 144, 332 156 T 414 156 L 414 196 L 250 196 Z" fill="#FB80CA"/>
+              <path d="M 250 190 Q 294 178, 332 190 T 414 190 L 414 232 L 250 232 Z" fill="#EA6231"/>
+              <rect x="256" y="226" width="152" height="40" fill="#F3CA2C"/>
+              <!-- Ceramic gloss highlight -->
+              <rect x="272" y="124" width="16" height="124" rx="8" fill="#FFFFFF" opacity="0.24"/>
+            </g>
+            <rect x="256" y="114" width="152" height="148" rx="22" fill="none" stroke="#15181F" stroke-width="3"/>
+            <!-- Mug rim ellipse -->
+            <ellipse cx="332" cy="116" rx="74" ry="12" fill="#F9F6EF" stroke="#15181F" stroke-width="2.5"/>
+            <ellipse cx="332" cy="116" rx="60" ry="7.5" fill="#4B3426"/>
+          </svg>
+          <div class="boom-ring" id="ep4BoomRing" style="left:332px;top:208px"></div>
+          <div class="sample-loupe" id="ep4Loupe" style="left:332px;top:208px">#EA6231</div>
+        </div>
+        <div class="privacy-pill">
+          <span style="display:inline-flex;align-items:center;gap:8px">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <rect x="3" y="7" width="10" height="7.5" rx="2" fill="#AFE168"/>
+              <path d="M5.2 7V5.2a2.8 2.8 0 0 1 5.6 0V7" stroke="#AFE168" stroke-width="1.8" stroke-linecap="round"/>
+              <circle cx="8" cy="10.7" r="1.2" fill="#15181F"/>
+            </svg>
+            100% local on your device — photo never leaves
+          </span>
+          <span id="ep4PhotoTag" style="color:#AFE168;font-family:var(--font-mono);font-size:11.5px">0 BYTES UPLOADED</span>
+        </div>
+      </div>
+
+      <div class="ep4-card-dark" style="flex:1">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+          <div class="ep4-sec-kicker" id="ep4PalKicker">LIVE SCANNER PALETTE · DEFAULT KALEIDOSCOPE #2</div>
+          <span id="ep4PalBadge" style="font-family:var(--font-mono);font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:#AFE168;color:#15181F">DEFAULT</span>
+        </div>
+        <h2 class="ep4-sec-title" id="ep4PalTitle">Your 4 Balanced Scanner Lights</h2>
+
+        <!-- 4 Vivid Band Tiles -->
+        <div class="ep4-band-grid" id="ep4BandGrid"></div>
+
+        <!-- Continuous Gradient Curve Preview -->
+        <div style="background:#0D0F15;border:1.5px solid #2C3343;border-radius:13px;padding:12px 14px;margin-bottom:14px">
+          <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;color:#C4CBD9;margin-bottom:8px">
+            <span>Smooth scanner curve (zero red-vs-blue · colorblind-safe)</span>
+            <span id="ep4CurveStatus" style="color:#AFE168;font-family:var(--font-mono)">BALANCED</span>
+          </div>
+          <div id="ep4GradBar" style="height:14px;border-radius:999px;background:var(--curve-grad)"></div>
+        </div>
+
+        <!-- Live Mini PKE-01 Scanner Preview Updating In Real Time! -->
+        <div style="flex:1;background:#FAF6EE;border-radius:16px;padding:14px;display:flex;align-items:center;justify-content:center;position:relative">
+          <svg viewBox="0 0 540 190" width="100%" height="100%">
+            <g id="ep4MiniWingL" transform="translate(178, 56) rotate(-26)">
+              <circle r="8.5" fill="#D7AE5A" stroke="#15181F" stroke-width="1.6"/>
+              <rect x="-3.5" y="-44" width="7" height="42" rx="3.5" fill="#D7AE5A" stroke="#15181F" stroke-width="1.4"/>
+              <circle id="ep4MiniTipL" cx="0" cy="-47" r="7" fill="#AFE168" stroke="#15181F" stroke-width="1.6"/>
+            </g>
+            <g id="ep4MiniWingR" transform="translate(362, 56) rotate(26)">
+              <circle r="8.5" fill="#D7AE5A" stroke="#15181F" stroke-width="1.6"/>
+              <rect x="-3.5" y="-44" width="7" height="42" rx="3.5" fill="#D7AE5A" stroke="#15181F" stroke-width="1.4"/>
+              <circle id="ep4MiniTipR" cx="0" cy="-47" r="7" fill="#FB88A3" stroke="#15181F" stroke-width="1.6"/>
+            </g>
+            <rect id="ep4MiniCart" x="212" y="28" width="116" height="32" rx="8" fill="#AFE168" stroke="#15181F" stroke-width="2"/>
+            <text id="ep4MiniCartTxt" x="270" y="48" text-anchor="middle" fill="#15181F" font-family="Noto Sans, sans-serif" font-size="10.5" font-weight="800">● YOUR SCANNER</text>
+            <rect x="128" y="54" width="284" height="114" rx="22" fill="#15181F" stroke="#3B4357" stroke-width="2"/>
+            <text x="152" y="84" fill="#F3CA2C" font-family="DejaVu Sans Mono, monospace" font-size="11" font-weight="700">PKE-01 · LIVE PREVIEW</text>
+            <rect x="150" y="96" width="240" height="52" rx="12" fill="#0B0D12" stroke="#454E63" stroke-width="1.6"/>
+            <g id="ep4MiniLamps">
+              <g transform="translate(184, 122)"><circle r="13" fill="#A44CA3" class="m-bulb"/><text y="4.5" text-anchor="middle" fill="#FFF" font-size="13" font-weight="900" class="m-gl">○</text></g>
+              <g transform="translate(227, 122)"><circle r="13" fill="#FB88A3" class="m-bulb"/><text y="4.5" text-anchor="middle" fill="#15181F" font-size="13" font-weight="900" class="m-gl">◆</text></g>
+              <g transform="translate(270, 122)"><circle r="13" fill="#B08E1E" class="m-bulb"/><text y="4.5" text-anchor="middle" fill="#15181F" font-size="13" font-weight="900" class="m-gl">≡</text></g>
+              <g transform="translate(313, 122)"><circle r="13" fill="#AFE168" class="m-bulb"/><text y="4.5" text-anchor="middle" fill="#15181F" font-size="13" font-weight="900" class="m-gl">●</text></g>
+              <g transform="translate(356, 122)"><circle r="13" fill="#AFE168" class="m-bulb"/><text y="4.5" text-anchor="middle" fill="#15181F" font-size="13" font-weight="900" class="m-gl">●</text></g>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Episode 4 Part 2: Show It What You Love & What Wastes Your Time -> Tunes For You! -->
+    <div class="ep4-view" id="ep4TasteView">
+      <div class="taste-col">
+        <div>
+          <div class="ep4-sec-kicker" style="color:#9B7400">STEP 2A · TAP 3 THINGS YOU LOVE</div>
+          <h2 class="ep4-sec-title" style="margin-bottom:4px">More of this, please</h2>
+        </div>
+        <div class="taste-card" id="loveCard0">
+          <div class="taste-card-top"><span>Quick recipes with real timings</span><span class="taste-pill" id="lovePill0">Tap</span></div>
+          <div class="taste-card-sub">“Boil 6 min, sizzle 4 cloves on med-low 90 sec.” Straight to cooking.</div>
+        </div>
+        <div class="taste-card" id="loveCard1">
+          <div class="taste-card-top"><span>3-step local repair walkthroughs</span><span class="taste-pill" id="lovePill1">Tap</span></div>
+          <div class="taste-card-sub">Tools named first, clear photos, fixes a squeaky hinge in 2 minutes.</div>
+        </div>
+        <div class="taste-card" id="loveCard2">
+          <div class="taste-card-top"><span>Calm explainers with trade-offs</span><span class="taste-pill" id="lovePill2">Tap</span></div>
+          <div class="taste-card-sub">“Route 14: early riders save 4 min, late riders wait 3 min.” Links schedule.</div>
+        </div>
+      </div>
+
+      <div class="taste-col">
+        <div>
+          <div class="ep4-sec-kicker" style="color:#A83878">STEP 2B · TAP 3 TIME-WASTERS</div>
+          <h2 class="ep4-sec-title" style="margin-bottom:4px">Less of this clutter</h2>
+        </div>
+        <div class="taste-card" id="skipCard0">
+          <div class="taste-card-top"><span>12-paragraph story before step 1</span><span class="taste-pill" id="skipPill0">Tap</span></div>
+          <div class="taste-card-sub">“My aunt loved rainy Tuesdays! Scroll forever… bake until vibes feel golden!”</div>
+        </div>
+        <div class="taste-card" id="skipCard1">
+          <div class="taste-card-top"><span>All-caps anger hooks</span><span class="taste-pill" id="skipPill1">Tap</span></div>
+          <div class="taste-card-sub">“THEY DON'T WANT YOU TO SEE THIS!! Share before erased!!” Zero details.</div>
+        </div>
+        <div class="taste-card" id="skipCard2">
+          <div class="taste-card-top"><span>Copy-pasted promo waves ×40</span><span class="taste-pill" id="skipPill2">Tap</span></div>
+          <div class="taste-card-sub">Exact same blender sentence pasted 41 times inside 90 seconds.</div>
+        </div>
+      </div>
+
+      <div class="dial-panel">
+        <div>
+          <div class="ep4-sec-kicker">YOUR PERSONAL SCANNER DIAL</div>
+          <h2 class="ep4-sec-title" style="margin-bottom:10px;font-size:20px" id="ep4DialTitle">Listening to your picks…</h2>
+          <div class="dial-knob-wrap">
+            <svg width="86" height="86" viewBox="0 0 86 86">
+              <circle cx="43" cy="43" r="38" fill="none" stroke="#2D3446" stroke-width="5"/>
+              <path d="M 15 68 A 38 38 0 1 1 71 68" fill="none" stroke="#F3CA2C" stroke-width="5" stroke-linecap="round"/>
+              <g id="ep4DialKnob" transform="translate(43,43) rotate(-110)">
+                <circle r="26" fill="#252B38" stroke="#DFB968" stroke-width="2.5"/>
+                <circle r="19" fill="#181C25"/>
+                <line x1="0" y1="-8" x2="0" y2="-23" stroke="#F3CA2C" stroke-width="4" stroke-linecap="round"/>
+              </g>
+            </svg>
+            <div>
+              <div style="font-family:var(--font-mono);font-size:11px;color:#F3CA2C;font-weight:700" id="ep4DialCount">0 / 6 PICKS TUNED</div>
+              <div style="font-size:13.5px;font-weight:700;margin-top:3px" id="ep4DialMood">Ready for your taste</div>
+              <div style="font-size:11.6px;color:#A9B1C2;margin-top:3px">Stays local on your device</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="vid-lights-box" style="flex:1">
+          <div class="vid-lights-head">
+            <span>YOUR TUNED CHECK-LIGHTS</span>
+            <span id="ep4DialLightsCount">0 active</span>
+          </div>
+          <ul class="vid-lights-ul" id="ep4DialLightsUl"></ul>
+        </div>
+
+        <div class="truth-lock-box">
+          <b>● Quote &amp; Link Checks Stay Anchored &amp; Honest</b><br>
+          Personal taste tunes clutter &amp; tone — never bends literal quote-to-clip checks or labels people.
+        </div>
+      </div>
+    </div>
+
+    <!-- Episode 4 Part 3: Optional Append-Only Open Wall -->
+    <div class="ep4-view" id="ep4WallView">
+      <div class="ep4-card-dark" style="width:498px;justify-content:space-between">
+        <div>
+          <div class="ep4-sec-kicker">STEP 3 · TOTALLY OPTIONAL SHARING</div>
+          <h2 class="ep4-sec-title">Share Only Your 4 Color Codes</h2>
+          <p style="margin:0 0 14px;font-size:13.5px;line-height:1.45;color:#C4CBD9">
+            Love your setup? Drop just the 4 color codes or cartridge preset onto the public Append-Only Open Wall so anyone can snap it in.
+          </p>
+          <div class="share-slip">
+            <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:11px;color:#F3CA2C">
+              <b>MY SHARE RECEIPT</b><span>APPEND-ONLY</span>
+            </div>
+            <div style="font-family:var(--font-display);font-size:16px;font-weight:700">Sunrise Mug · Quick Recipes</div>
+            <div class="wall-swatches">
+              <div class="wall-sw" style="background:#785AD4;color:#FFF">#785AD4</div>
+              <div class="wall-sw" style="background:#FB80CA;color:#15181F">#FB80CA</div>
+              <div class="wall-sw" style="background:#EA6231;color:#15181F">#EA6231</div>
+              <div class="wall-sw" style="background:#F3CA2C;color:#15181F">#F3CA2C</div>
+            </div>
+            <div class="zero-row">
+              <div class="zero-chip"><b>0</b>Photo bytes</div>
+              <div class="zero-chip"><b>0</b>Feed history</div>
+              <div class="zero-chip"><b>0</b>Outlet tags</div>
+            </div>
+          </div>
+        </div>
+        <div class="share-wall-btn" id="ep4ShareBtn">Share 4 Color Codes to Open Wall →</div>
+      </div>
+
+      <div class="ep4-card-light" style="flex:1">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <div>
+            <div class="ep4-sec-kicker">COMMUNITY · APPEND-ONLY OPEN WALL</div>
+            <h2 class="ep4-sec-title" style="margin:0">Snap Anyone's Colors or Cartridge Right In</h2>
+          </div>
+          <span id="ep4WallCount" style="font-family:var(--font-mono);font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:#EFEBFD;color:#41278C">13 OPEN PRESETS</span>
+        </div>
+
+        <div id="ep4WallHero" class="wall-item hero-new" style="display:none">
+          <div class="wall-top">
+            <div>
+              <div style="font-family:var(--font-mono);font-size:10.8px;color:#6E5700;font-weight:700">#014 · JUST ADDED · 0 PHOTO BYTES</div>
+              <div style="font-family:var(--font-display);font-size:16.5px;font-weight:700">Sunrise Mug · Quick Recipes &amp; Calm News</div>
+            </div>
+            <span class="wall-snap-pill" style="background:#F3CA2C;color:#15181F">● Snap Into Scanner</span>
+          </div>
+          <div class="wall-swatches">
+            <div class="wall-sw" style="background:#785AD4;color:#FFF">○ #785AD4</div>
+            <div class="wall-sw" style="background:#FB80CA;color:#15181F">◆ #FB80CA</div>
+            <div class="wall-sw" style="background:#EA6231;color:#15181F">≡ #EA6231</div>
+            <div class="wall-sw" style="background:#F3CA2C;color:#15181F">● #F3CA2C</div>
+          </div>
+        </div>
+
+        <div class="wall-item">
+          <div class="wall-top">
+            <div>
+              <div style="font-family:var(--font-mono);font-size:10.8px;color:#5C6373;font-weight:700">#013 · OPEN PRESET · BY @PORCH_GARDEN</div>
+              <div style="font-family:var(--font-display);font-size:15.5px;font-weight:700">Spring Meadow · Default Studio Lights</div>
+            </div>
+            <span class="wall-snap-pill">Snap Into Scanner</span>
+          </div>
+          <div class="wall-swatches">
+            <div class="wall-sw" style="background:#A44CA3;color:#FFF">○ #A44CA3</div>
+            <div class="wall-sw" style="background:#FB88A3;color:#15181F">◆ #FB88A3</div>
+            <div class="wall-sw" style="background:#B08E1E;color:#15181F">≡ #B08E1E</div>
+            <div class="wall-sw" style="background:#AFE168;color:#15181F">● #AFE168</div>
+          </div>
+        </div>
+
+        <div class="wall-item" style="margin-bottom:0">
+          <div class="wall-top">
+            <div>
+              <div style="font-family:var(--font-mono);font-size:10.8px;color:#5C6373;font-weight:700">#012 · OPEN PRESET · BY @BENCH_TOOLS</div>
+              <div style="font-family:var(--font-display);font-size:15.5px;font-weight:700">Mossy Mug · 3-Step DIY &amp; Repair Cartridge</div>
+            </div>
+            <span class="wall-snap-pill">Snap Into Scanner</span>
+          </div>
+          <div class="wall-swatches">
+            <div class="wall-sw" style="background:#3C7A9E;color:#FFF">○ #3C7A9E</div>
+            <div class="wall-sw" style="background:#9CC96A;color:#15181F">◆ #9CC96A</div>
+            <div class="wall-sw" style="background:#E2A93B;color:#15181F">≡ #E2A93B</div>
+            <div class="wall-sw" style="background:#F2D57E;color:#15181F">● #F2D57E</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Animated Warm Studio Pointer Cursor (Ep 3 & Ep 4) -->
     <div class="studio-cursor" id="studioCursor">
       <div class="cursor-ring" id="cursorRing"></div>
       <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
@@ -1588,17 +2178,26 @@
     const endStart = ep.duration - 5.4;
     if (t >= endStart) {
       el.style.opacity = String(smoothstep(endStart, endStart + 0.65, t));
-      kick.textContent = ep.id === "ep03" ? "OPEN CHECK-LIGHTS · TRY IT YOURSELF" : "KEEP WATCHING · NEXT EPISODE";
+      kick.textContent = ep.id === "ep04"
+        ? "OPEN SOURCE · MIT · PKE-01 POCKET SCANNER"
+        : (ep.id === "ep03" ? "OPEN CHECK-LIGHTS · TRY IT YOURSELF" : "KEEP WATCHING · NEXT EPISODE");
       title.textContent = ep.nextTitle;
-      sub.textContent = ep.id === "ep03"
-        ? "Open index.html for the live interactive conveyor, or my_kaleidoscope.html to pick your own colors."
+      sub.textContent = (ep.id === "ep03" || ep.id === "ep04")
+        ? "Open index.html for the live interactive conveyor, or my_kaleidoscope.html to spin your own palette."
         : "Every episode is under 90 seconds — plain English, open lights, zero preaching.";
-      row.innerHTML = `
-        <span class="slate-band-pill" style="background:#AFE168;color:#15181F">● Open lights</span>
-        <span class="slate-band-pill" style="background:#A44CA3;color:#FFFFFF">○ Any category</span>
-        <span class="slate-band-pill" style="background:#FB88A3;color:#15181F">◆ This card only</span>
-        <span class="slate-band-pill" style="background:#B08E1E;color:#15181F">≡ Honest fix log</span>
-      `;
+      row.innerHTML = ep.id === "ep04"
+        ? `
+          <span class="slate-band-pill" style="background:#785AD4;color:#FFFFFF">○ Your colors</span>
+          <span class="slate-band-pill" style="background:#FB80CA;color:#15181F">◆ Your dial</span>
+          <span class="slate-band-pill" style="background:#EA6231;color:#15181F">≡ Open wall</span>
+          <span class="slate-band-pill" style="background:#F3CA2C;color:#15181F">● Honest checks</span>
+        `
+        : `
+          <span class="slate-band-pill" style="background:#AFE168;color:#15181F">● Open lights</span>
+          <span class="slate-band-pill" style="background:#A44CA3;color:#FFFFFF">○ Any category</span>
+          <span class="slate-band-pill" style="background:#FB88A3;color:#15181F">◆ This card only</span>
+          <span class="slate-band-pill" style="background:#B08E1E;color:#15181F">≡ Honest fix log</span>
+        `;
       return;
     }
     el.style.opacity = "0";
@@ -2090,6 +2689,201 @@
     }
   }
 
+  // ── EPISODE 4 RENDERER (Make It Yours: Photo->Colors, Taste Dial, Append-Only Open Wall) ──
+  const EP4_PAL_DEFAULT = [
+    { hex: "#A44CA3", fg: "#FFFFFF", glyph: "○", name: "Quiet / Real" },
+    { hex: "#FB88A3", fg: "#15181F", glyph: "◆", name: "Second Look"  },
+    { hex: "#B08E1E", fg: "#15181F", glyph: "≡", name: "Wave Spike"   },
+    { hex: "#AFE168", fg: "#15181F", glyph: "●", name: "Clear Match"  }
+  ];
+  const EP4_PAL_MUG = [
+    { hex: "#785AD4", fg: "#FFFFFF", glyph: "○", name: "Quiet / Real" },
+    { hex: "#FB80CA", fg: "#15181F", glyph: "◆", name: "Second Look"  },
+    { hex: "#EA6231", fg: "#15181F", glyph: "≡", name: "Wave Spike"   },
+    { hex: "#F3CA2C", fg: "#15181F", glyph: "●", name: "Clear Match"  }
+  ];
+  const EP4_DIAL_LIGHTS = [
+    { at: 27.8, hex: "#F3CA2C", fg: "#15181F", glyph: "●", text: "Boosts recipes with real times & temps" },
+    { at: 30.2, hex: "#F3CA2C", fg: "#15181F", glyph: "●", text: "Boosts clear 3-step repair guides" },
+    { at: 32.6, hex: "#785AD4", fg: "#FFFFFF", glyph: "○", text: "Boosts calm explainers with trade-offs" },
+    { at: 35.4, hex: "#FB80CA", fg: "#15181F", glyph: "◆", text: "Flags 12-paragraph scroll filler" },
+    { at: 37.6, hex: "#FB80CA", fg: "#15181F", glyph: "◆", text: "Flags all-caps outrage-bait hooks" },
+    { at: 39.8, hex: "#EA6231", fg: "#15181F", glyph: "≡", text: "Flags repeated copy-paste promo waves" }
+  ];
+
+  function renderEp04(ep, t) {
+    document.getElementById("wideView").style.opacity = "0";
+    document.getElementById("macroView").style.opacity = "0";
+    document.getElementById("colorsNodOverlay").style.opacity = "0";
+    document.getElementById("ep3Drawer").style.opacity = "0";
+    document.getElementById("ep3FixLog").style.opacity = "0";
+
+    const v1 = document.getElementById("ep4ColorView");
+    const v2 = document.getElementById("ep4TasteView");
+    const v3 = document.getElementById("ep4WallView");
+
+    const v1Op = (t < 25.3) ? (1 - smoothstep(24.7, 25.3, t)) : 0;
+    const v2Op = smoothstep(24.8, 25.4, t) * (1 - smoothstep(48.0, 48.6, t));
+    const v3Op = smoothstep(48.1, 48.7, t);
+
+    v1.style.opacity = String(v1Op);
+    v2.style.opacity = String(v2Op);
+    v3.style.opacity = String(v3Op);
+
+    // ── PART 1: Photo -> Tap -> BOOM -> 4 Balanced Personal Bands ──
+    const swapped = t >= 14.8;
+    const pal = swapped ? EP4_PAL_MUG : EP4_PAL_DEFAULT;
+    document.getElementById("ep4PalKicker").textContent = swapped
+      ? "LIVE SCANNER PALETTE · SPUN FROM YOUR SUNRISE MUG"
+      : "LIVE SCANNER PALETTE · DEFAULT STUDIO LIGHTS";
+    const palBadge = document.getElementById("ep4PalBadge");
+    palBadge.textContent = swapped ? "BOOM · YOURS!" : "DEFAULT";
+    palBadge.style.background = swapped ? "#F3CA2C" : "#AFE168";
+    document.getElementById("ep4PalTitle").textContent = swapped
+      ? "4 Fresh Lights Spun Right On Your Device"
+      : "Default Lights — Ready For Your Favorite Color";
+
+    document.getElementById("ep4BandGrid").innerHTML = pal.map((b, i) => {
+      const pop = swapped ? smoothstep(14.8 + i * 0.16, 15.15 + i * 0.16, t) : 1;
+      const sc = 0.85 + 0.15 * pop;
+      return `
+        <div class="ep4-band-tile" style="background:${b.hex};color:${b.fg};transform:scale(${sc.toFixed(3)})">
+          <div class="ep4-band-glyph">${b.glyph}</div>
+          <div class="ep4-band-name">${b.name}</div>
+          <div class="ep4-band-hex">${b.hex}</div>
+        </div>
+      `;
+    }).join("");
+
+    document.getElementById("ep4GradBar").style.background = swapped
+      ? "linear-gradient(90deg, #785AD4 0%, #FB80CA 34%, #EA6231 68%, #F3CA2C 100%)"
+      : "linear-gradient(90deg, #A44CA3 0%, #FB88A3 34%, #B08E1E 67%, #AFE168 100%)";
+
+    // Live Mini PKE-01 Scanner Preview colors + happy twitching antennas
+    const mLamps = Array.from(document.querySelectorAll("#ep4MiniLamps > g"));
+    const lampSeq = [pal[0], pal[1], pal[2], pal[3], pal[3]];
+    mLamps.forEach((g, idx) => {
+      const b = lampSeq[idx];
+      g.querySelector(".m-bulb").setAttribute("fill", b.hex);
+      const gl = g.querySelector(".m-gl");
+      gl.textContent = b.glyph;
+      gl.setAttribute("fill", b.fg);
+    });
+    document.getElementById("ep4MiniTipL").setAttribute("fill", pal[3].hex);
+    document.getElementById("ep4MiniTipR").setAttribute("fill", pal[1].hex);
+    document.getElementById("ep4MiniCart").setAttribute("fill", pal[3].hex);
+    const wingA = swapped && t < 17.5 ? 16 + Math.sin(t * 16) * 9 : 24 + Math.sin(t * 2.8) * 4;
+    document.getElementById("ep4MiniWingL").setAttribute("transform", `translate(178, 56) rotate(${-wingA})`);
+    document.getElementById("ep4MiniWingR").setAttribute("transform", `translate(362, 56) rotate(${wingA})`);
+
+    // Loupe & Boom ring on Mug (12.6s -> 17.2s)
+    const loupe = document.getElementById("ep4Loupe");
+    const lIn = smoothstep(12.6, 13.3, t) * (1 - smoothstep(17.5, 18.2, t));
+    loupe.style.opacity = String(lIn);
+    loupe.style.transform = `translate(-50%, -50%) scale(${0.75 + 0.25 * lIn})`;
+
+    const boom = document.getElementById("ep4BoomRing");
+    if (t >= 14.3 && t <= 16.4) {
+      const bp = (t - 14.3) / 2.1;
+      boom.style.opacity = String(Math.sin(bp * Math.PI));
+      boom.style.transform = `translate(-50%, -50%) scale(${0.5 + bp * 1.45}) rotate(${bp * 220}deg)`;
+    } else {
+      boom.style.opacity = "0";
+    }
+
+    // ── PART 2: Show It What You Love & What Wastes Your Time -> Tunes For You ──
+    const loveTimes = [27.8, 30.2, 32.6];
+    const skipTimes = [35.4, 37.6, 39.8];
+    let pickCount = 0;
+    loveTimes.forEach((lt, i) => {
+      const hit = t >= lt;
+      if (hit) pickCount++;
+      document.getElementById(`loveCard${i}`).classList.toggle("picked-love", hit);
+      document.getElementById(`lovePill${i}`).textContent = hit ? "● Love it!" : "Tap";
+    });
+    skipTimes.forEach((st, i) => {
+      const hit = t >= st;
+      if (hit) pickCount++;
+      document.getElementById(`skipCard${i}`).classList.toggle("picked-skip", hit);
+      document.getElementById(`skipPill${i}`).textContent = hit ? "◆ Skip clutter" : "Tap";
+    });
+
+    const knobAngle = -110 + (pickCount / 6) * 220;
+    document.getElementById("ep4DialKnob").setAttribute("transform", `translate(43,43) rotate(${knobAngle.toFixed(1)})`);
+    document.getElementById("ep4DialCount").textContent = `${pickCount} / 6 PICKS TUNED`;
+    document.getElementById("ep4DialTitle").textContent = pickCount === 6
+      ? "Tuned To Your Everyday Feed!"
+      : (pickCount > 0 ? "Dialing in your preferences…" : "Listening to your picks…");
+    document.getElementById("ep4DialMood").textContent = pickCount === 6
+      ? "Quick recipes, DIY & calm news"
+      : (pickCount >= 3 ? "Got your favorites — now clutter!" : "Tap cards you love & skip");
+
+    const activeDialLights = EP4_DIAL_LIGHTS.filter(l => t >= l.at);
+    document.getElementById("ep4DialLightsCount").textContent = `${activeDialLights.length} active`;
+    document.getElementById("ep4DialLightsUl").innerHTML = EP4_DIAL_LIGHTS.map((l) => {
+      const lit = t >= l.at;
+      const st = lit ? `background:${l.hex};color:${l.fg}` : "";
+      return `<li class="vid-light-li ${lit ? "lit" : ""}"><span class="vid-lg" style="${st}">${l.glyph}</span><span>${l.text}</span></li>`;
+    }).join("");
+
+    // ── PART 3: Append-Only Open Wall ──
+    const shared = t >= 55.1;
+    document.getElementById("ep4ShareBtn").classList.toggle("pressed", t >= 54.65 && t <= 55.15);
+    document.getElementById("ep4ShareBtn").textContent = shared
+      ? "● Added #014 to Open Wall! (0 photo bytes)"
+      : "Share 4 Color Codes to Open Wall →";
+    const heroWall = document.getElementById("ep4WallHero");
+    heroWall.style.display = shared ? "flex" : "none";
+    if (shared) {
+      const slideP = smoothstep(55.1, 55.7, t);
+      heroWall.style.opacity = String(slideP);
+      heroWall.style.transform = `translateY(${(1 - slideP) * -14}px)`;
+    }
+    document.getElementById("ep4WallCount").textContent = shared ? "14 OPEN PRESETS" : "13 OPEN PRESETS";
+
+    // ── Animated Warm Studio Cursor across Ep 4 ──
+    const cur = document.getElementById("studioCursor");
+    const ring = document.getElementById("cursorRing");
+    let showCur = false, cx = 200, cy = 200;
+    const clickTimes = [13.8, 27.8, 30.2, 32.6, 35.4, 37.6, 39.8, 54.8];
+
+    if (t >= 10.6 && t <= 15.6) {
+      showCur = true;
+      const p = smoothstep(10.8, 13.6, t);
+      cx = lerp(120, 355, p); cy = lerp(140, 290, p); // Tap the sunrise mug!
+    } else if (t >= 26.0 && t <= 41.2) {
+      showCur = true;
+      if (t < 28.4) { const p = smoothstep(26.2, 27.7, t); cx = lerp(110, 220, p); cy = lerp(80, 145, p); }
+      else if (t < 30.8) { const p = smoothstep(28.5, 30.1, t); cx = lerp(220, 220, p); cy = lerp(145, 275, p); }
+      else if (t < 33.4) { const p = smoothstep(30.9, 32.5, t); cx = lerp(220, 220, p); cy = lerp(275, 405, p); }
+      else if (t < 36.0) { const p = smoothstep(33.5, 35.3, t); cx = lerp(220, 610, p); cy = lerp(405, 145, p); }
+      else if (t < 38.2) { const p = smoothstep(36.1, 37.5, t); cx = lerp(610, 610, p); cy = lerp(145, 275, p); }
+      else { const p = smoothstep(38.3, 39.7, t); cx = lerp(610, 610, p); cy = lerp(275, 405, p); }
+    } else if (t >= 52.0 && t <= 56.2) {
+      showCur = true;
+      const p = smoothstep(52.2, 54.7, t);
+      cx = lerp(420, 260, p); cy = lerp(310, 476, p); // Tap "Share 4 Color Codes to Open Wall"
+    }
+
+    if (showCur) {
+      cur.style.opacity = "1";
+      cur.style.left = `${cx}px`;
+      cur.style.top = `${cy}px`;
+      let rP = 0;
+      for (const ct of clickTimes) {
+        if (t >= ct && t <= ct + 0.45) rP = (t - ct) / 0.45;
+      }
+      if (rP > 0) {
+        ring.style.opacity = String(1 - rP);
+        ring.style.transform = `scale(${0.4 + rP * 1.4})`;
+      } else {
+        ring.style.opacity = "0";
+      }
+    } else {
+      cur.style.opacity = "0";
+    }
+  }
+
   window.renderAt = (epId, t) => {
     if (!SPEC) return;
     const ep = SPEC.episodes[epId];
@@ -2097,9 +2891,17 @@
     document.getElementById("topEpTitle").textContent = ep.title;
     document.getElementById("progressFill").style.width = `${clamp01(t / ep.duration) * 100}%`;
 
+    // Hide Ep 4 views when rendering Ep 1-3
+    if (epId !== "ep04") {
+      document.getElementById("ep4ColorView").style.opacity = "0";
+      document.getElementById("ep4TasteView").style.opacity = "0";
+      document.getElementById("ep4WallView").style.opacity = "0";
+    }
+
     if (epId === "ep01") renderEp01(ep, t);
     else if (epId === "ep02") renderEp02(ep, t);
     else if (epId === "ep03") renderEp03(ep, t);
+    else if (epId === "ep04") renderEp04(ep, t);
 
     renderSlate(ep, t);
     renderCaption(ep, t);

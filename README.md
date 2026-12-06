@@ -17,6 +17,7 @@ We built this because we got tired of not being able to tell anymore either, and
   - `episodes/ep01_what_it_does.mp4` (`74.0s`) — *What Is This Little Scanner?*
   - `episodes/ep02_no_black_box.mp4` (`72.0s`) — *No Black Box — See Every Light*
   - `episodes/ep03_tell_us_when_wrong.mp4` (`73.0s`) — *Got It Wrong? Tell Us.*
+  - `episodes/ep04_make_it_yours.mp4` (`73.0s`) — *Make It Yours — Your Colors, Your Dial*
 
 ## Embed in 5 Lines (Atlas Omni / WebView / Browser Extension)
 ```html
