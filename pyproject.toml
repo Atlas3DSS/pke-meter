@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68.0.0,<81.0.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pke-meter"
+version = "0.1.0"
+description = "Open, item-level check-light scanner, OKLCH palette solver, and append-only ledger verifier."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [
+    { name = "Atlas3DSS" },
+]
+dependencies = [
+    "numpy>=1.26.0,<3.0.0",
+    "pillow>=10.0.0,<13.0.0",
+]
+
+[project.urls]
+Repository = "https://github.com/Atlas3DSS/pke-meter"
+
+[tool.setuptools]
+py-modules = []
+packages = []
