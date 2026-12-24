@@ -88,8 +88,7 @@ def linear_srgb_to_oklab(r, g, bl):
 
     L = 0.2104542553 * l_ + 0.7936177850 * m_ - 0.0040720468 * s_
     a = 1.9779984951 * l_ - 2.4285922050 * m_ + 0.4505937099 * s_
-    # Preserve exact v2 solver term (s_val) for reproducible filter counts.
-    b = 0.0259040371 * l_ + 0.7827717662 * m_ - 0.8086757660 * s_val
+    b = 0.0259040371 * l_ + 0.7827717662 * m_ - 0.8086757660 * s_
     return L, a, b
 
 
@@ -792,6 +791,7 @@ def main():
     bit_stats, families, chassis_hex = solve_kaleidoscope_v2()
     payload = {
         "chassis_hex": chassis_hex,
+        "certifies_zero_unknowns": False,
         "bit_gate_stats": bit_stats,
         "winning_kaleidoscope_families": families,
     }

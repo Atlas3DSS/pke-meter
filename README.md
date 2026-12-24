@@ -6,7 +6,7 @@
 
 ## Plain-English Overview
 
-- **Who:** Built by Atlas3DSS for everyday readers, developers, browser extension authors, RSS clients, and local web apps that want an inspectable, item-level check-light widget under the MIT license.
+- **Who:** Built by Atlas3DSS for everyday readers, developers, browser extension authors, RSS clients, and local web apps that want an inspectable, item-level check-light widget under the MIT + NO CLAUDE License (`MITNC-1.0`, `SPDX: LicenseRef-MITNC-1.0`).
 - **What:** A standalone browser UI (`index.html`, `build_your_cartridge.html`, `my_kaleidoscope.html`), JSON category cartridges (`cartridges/*.json`), a deterministic 10-bit OKLCH color-palette solver (`tools/kaleidoscope_1bit_palette.py`), an append-only ledger verifier (`scripts/verify_append_only.py`), and a 4-episode video playlist (`episodes/*.mp4`).
 - **Where:** Runs locally in any modern web browser with zero external CDN dependencies and zero build step. Optional Python utilities run locally on CPU.
 - **When:** Released December 2026 for Atlas Omni and standalone embedding.
@@ -18,17 +18,20 @@
 ### System Requirements
 
 - **Browser UI (zero install):** Any modern desktop or mobile browser supporting HTML5 Canvas, CSS, and ES6 (`index.html`, `build_your_cartridge.html`, `my_kaleidoscope.html`). No Node build step or network access required.
-- **Python Utilities & Offline Tests:** Linux, macOS, or Windows with Python `>= 3.10` (verified on Linux with Python 3.12.3). CPU-only; no GPU required.
+- **Python Utilities & Offline Tests:** Linux, macOS, or Windows with Python `>= 3.10` (verified on Linux with Python 3.12.3, AMD Ryzen 9 5900XT, 62 GiB host RAM). CPU-only; no GPU required.
   - `scripts/verify_append_only.py` and `episodes/render/render_episodes.py`: Python standard library only.
   - `tools/kaleidoscope_1bit_palette.py` and `episodes/render/synth_audio.py`: `numpy>=1.26.0,<3.0.0` and `pillow>=10.0.0,<13.0.0` (pinned in [`pyproject.toml`](pyproject.toml) and [`requirements.txt`](requirements.txt)).
-- **Optional Video Re-Rendering:** Headless Chromium (`CHROME_BIN` or `chromium` / Playwright `chromium_headless_shell`) and `ffmpeg` (`FFMPEG_BIN` or on `PATH`), CPU-only.
+  - **Measured CPU Cost (AMD Ryzen 9 5900XT, Linux, Python 3.12.3):** 120,960-palette solver (`tools/kaleidoscope_1bit_palette.py`) runs in `0.37 s` compute (`0.46 s` process wall time) at `152,332 KiB` (`148.8 MiB`) peak host RSS; offline unit test suite (`11/11` tests) runs in `0.66 s` wall time at `162,168 KiB` (`158.4 MiB`) peak host RSS.
+- **Optional Video Re-Rendering:** Headless Chromium (`CHROME_BIN` or `chromium` / Playwright `chromium_headless_shell`) and `ffmpeg` (`FFMPEG_BIN` or on `PATH`), CPU-only. Peak host RAM and wall-clock time for the archived 4-episode headless Chromium + `ffmpeg` renders were not logged (`[00]`).
 
 ### Data Provenance & Exact Limitations
 
 - **Category Cartridges (`cartridges/*.json`):** Hand-authored synthetic example cards and check-light definitions (`4` cartridges, `2` sample cards each) created directly in this repository under the `pke-cartridge-v1` schema ([`cartridges/SCHEMA.md`](cartridges/SCHEMA.md)). They demonstrate check-light mechanics and counterfactual testing; they are not a scraped real-world benchmark dataset and do not measure live feed precision/recall.
-- **Palette Solver (`tools/kaleidoscope_1bit_palette.py`):** Deterministic mathematical search over `120,960` synthetic OKLCH candidate palettes (Mirror-Fold D2 and Harmonic Spiral families) filtered through 10 explicit sRGB-gamut, WCAG contrast, chroma-balance, non-tribal hue, and CVD (deuteranopia, protanopia, tritanopia) gates. No external training data is used.
-- **Append-Only Ledgers (`ledgers/gradients.jsonl`, `ledgers/fixes.jsonl`):** Seeded with `2` solver-generated gradient entries (`photo_bytes_shared: 0`, zero PII) and `2` synthetic example correction receipts (`FIX-041`, `FIX-042`). CI enforces prefix immutability against the target branch so historical lines cannot be edited or deleted.
+- **Palette Solver (`tools/kaleidoscope_1bit_palette.py`):** Deterministic mathematical search over `120,960` synthetic OKLCH candidate palettes (Mirror-Fold D2 and Harmonic Spiral families) filtered through 10 explicit sRGB-gamut, WCAG contrast, chroma-balance, non-tribal hue, and CVD (deuteranopia, protanopia, tritanopia) gates using Björn Ottosson's OKLab/OKLCH formulas (`linear_srgb_to_oklab` uses cube-root `s_`, matching `my_kaleidoscope.html:454`). No external training data is used.
+- **Historical OKLab `s_val` vs `s_` Disclosure:** Prior commits used linear `s_val` instead of cube-root `s_` in the OKLab `b` coordinate of `tools/kaleidoscope_1bit_palette.py` (diverging from `my_kaleidoscope.html:454`), yielding `64` legacy non-OKLab CVD survivors and 2 families (`seq: 1, 2` seeded in append-only `ledgers/gradients.jsonl`). Fixing `s_val` -> `s_` yields `56` exact OKLab CVD survivors and 1 distinct top family; historical lines in `ledgers/gradients.jsonl` are preserved untouched under the append-only immutability invariant.
+- **Append-Only Ledgers (`ledgers/gradients.jsonl`, `ledgers/fixes.jsonl`):** Seeded with `2` historical pre-fix solver-generated gradient entries (`photo_bytes_shared: 0`, zero PII) and `2` synthetic example correction receipts (`FIX-041`, `FIX-042`). CI enforces prefix immutability against the target branch so historical lines cannot be edited or deleted.
 - **Episode Media (`episodes/ep01..ep04.mp4`):** Deterministic 1280x720, 30 fps H.264/AAC renders generated locally from [`episodes/render/scene_player.html`](episodes/render/scene_player.html), [`episodes/render/timeline_spec.json`](episodes/render/timeline_spec.json), and synthesized 48 kHz stereo foley tracks (`episodes/render/synth_audio.py`).
+- **Epistemic Boundary:** `certifies_zero_unknowns: false`. Offline checks validate schema compliance, append-only ledger integrity, leak hygiene, and mathematical OKLab/OKLCH invariants on the synthetic cartridges and candidate grid only; real-world feed accuracy, live browser UX, and clinical color-vision outcomes beyond the 3 linear CVD matrices remain unverified (`[00]`).
 
 ### Install, Verify & Test Commands
 
@@ -104,15 +107,14 @@ Deterministic output of `python3 -I tools/kaleidoscope_1bit_palette.py` on dark 
 | `b8_no_mud_no_harsh_neon` | 81,792 |
 | `b9_harmonic_chroma_balance` | 73,026 |
 | `pre_cvd_9bit_and_count` | 303 |
-| `b7_cvd_safe_deut_prot_trit_011` (`min dE >= 0.100`) | 64 |
-| `final_all_10_bits_pass` | 64 |
+| `b7_cvd_safe_deut_prot_trit_011` (`min dE >= 0.100`, exact OKLab `s_`) | 56 |
+| `final_all_10_bits_pass` | 56 |
 
-Winning distinct families:
+Winning distinct families (exact Björn Ottosson OKLab `b` using cube-root `s_`; legacy pre-fix `s_val` approximation had `64` survivors across 2 families):
 
 | Rank | Generator | Center Hue | Arc Span | Mean Chroma | Min dE (Normal) | Min dE (All CVD) | Hex Bands |
 | ---: | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| 1 | Harmonic Spiral | 12.0 deg | 162.0 deg | 0.1740 | 0.1886 | 0.1290 | `#785AD4`, `#EA6231`, `#FB80CA`, `#F3CA2C` |
-| 2 | Mirror-Fold D2 | 48.0 deg | 160.0 deg | 0.1470 | 0.2058 | 0.1178 | `#A44CA3`, `#B08E1E`, `#FB88A3`, `#AFE168` |
+| 1 | Mirror-Fold D2 | 12.0 deg | 144.0 deg | 0.1713 | 0.2185 | 0.1090 | `#8654CC`, `#E4681E`, `#F87FD8`, `#FCC445` |
 
 </details>
 
@@ -147,6 +149,10 @@ Both ledgers are strictly append-only and verified by `python3 -I scripts/verify
 
 </details>
 
+## Acknowledgements
+
+- **OKLab / OKLCH Color Space:** Perceptual color space equations (`linear_srgb_to_oklab`, `oklab_to_linear_srgb`, OKLCH) are by **Björn Ottosson** (2020, [A perceptual color space for image processing](https://bottosson.github.io/posts/oklab/)).
+
 ## License
 
-MIT: see [`LICENSE`](LICENSE).
+MIT + NO CLAUDE License (`MITNC-1.0`, `SPDX: LicenseRef-MITNC-1.0`): see [`LICENSE`](LICENSE).

@@ -116,12 +116,38 @@ class TestKaleidoscopeSolver(unittest.TestCase):
         lv2, av2, bv2 = KALEID.linear_srgb_to_oklab(r, g, b)
         self.assertAlmostEqual(float(lv), float(lv2), places=5)
         self.assertAlmostEqual(float(av), float(av2), places=5)
-        self.assertTrue(np.isfinite(float(bv2)))
+        self.assertAlmostEqual(float(bv), float(bv2), places=5)
         sample = np.array([0.0, 0.03, 0.25, 0.75, 1.0])
         rt = KALEID.linear_to_srgb_channel(
             KALEID.srgb_to_linear_channel(sample)
         )
         np.testing.assert_allclose(sample, rt, atol=1e-6)
+
+    def test_oklab_b_uses_cube_root_s_matching_ottosson(self) -> None:
+        """Regression test: OKLab b must use cube-root s_, not linear s_val."""
+        test_colors = [
+            (1.0, 0.0, 0.0),
+            (0.0, 1.0, 0.0),
+            (0.0, 0.0, 1.0),
+            (0.2, 0.2, 0.2),
+            (0.15, 0.35, 0.72),
+        ]
+        for r, g, bl in test_colors:
+            l_val = 0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * bl
+            m_val = 0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * bl
+            s_val = 0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * bl
+            l_ = np.cbrt(l_val)
+            m_ = np.cbrt(m_val)
+            s_ = np.cbrt(s_val)
+            expected_b = (
+                0.0259040371 * l_ + 0.7827717662 * m_ - 0.8086757660 * s_
+            )
+            lv, av, bv = KALEID.linear_srgb_to_oklab(r, g, bl)
+            self.assertAlmostEqual(float(bv), float(expected_b), places=9)
+            r_rt, g_rt, bl_rt = KALEID.oklab_to_linear_srgb(lv, av, bv)
+            self.assertAlmostEqual(float(r_rt), r, places=5)
+            self.assertAlmostEqual(float(g_rt), g, places=5)
+            self.assertAlmostEqual(float(bl_rt), bl, places=5)
 
     def test_angle_and_arc_helpers(self) -> None:
         """Verify circular hue range checks and minimal arc spans."""
@@ -143,11 +169,14 @@ class TestKaleidoscopeSolver(unittest.TestCase):
         self.assertEqual(chassis, "#15181F")
         self.assertEqual(stats["total_kaleidoscope_tunings_tested"], 120960)
         self.assertEqual(stats["pre_cvd_9bit_and_count"], 303)
-        self.assertEqual(stats["final_all_10_bits_pass"], 64)
-        self.assertEqual(len(families), 2)
+        self.assertEqual(stats["b7_cvd_safe_deut_prot_trit_011"], 56)
+        self.assertEqual(stats["final_all_10_bits_pass"], 56)
+        self.assertEqual(len(families), 1)
+        self.assertEqual(families[0]["generator"], "Mirror-Fold D2")
+        self.assertGreaterEqual(families[0]["min_dE_all_cvd"], 0.100)
         self.assertEqual(
-            [b["hex"] for b in families[1]["bands"]],
-            ["#A44CA3", "#B08E1E", "#FB88A3", "#AFE168"],
+            [b["hex"] for b in families[0]["bands"]],
+            ["#8654CC", "#E4681E", "#F87FD8", "#FCC445"],
         )
         with tempfile.TemporaryDirectory() as tmp:
             png_path = Path(tmp) / "preview.png"
