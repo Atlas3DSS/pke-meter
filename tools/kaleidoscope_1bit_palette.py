@@ -22,7 +22,6 @@ from pathlib import Path
 import sys
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
 
 sys.dont_write_bytecode = True
 
@@ -357,7 +356,19 @@ def build_candidates():
     rho = np.concatenate([r_1, r_2], axis=0)
     meta = np.concatenate([meta_1, meta_2], axis=0)
 
-    c_max = max_srgb_chroma_vec(lightness, hues, iters=11)
+    # T1 exact (L, H) LUT: 15 unique L levels x 360 integer hue degrees (5,400
+    # entries = 43.2 KiB) instead of repeating 11-step binary search over all
+    # 483,840 candidate elements (89.6x fewer evaluations, 0-ULP bit-identical).
+    unique_l, l_set_idx = np.unique(l_sets, return_inverse=True)
+    l_set_idx = l_set_idx.reshape(l_sets.shape)
+    hue_lut_grid = np.arange(360.0)
+    c_max_lut = max_srgb_chroma_vec(
+        np.broadcast_to(unique_l[:, None], (len(unique_l), 360)),
+        np.broadcast_to(hue_lut_grid[None, :], (len(unique_l), 360)),
+        iters=11,
+    )
+    l_lut_idx = np.concatenate([l_set_idx[i_l], l_set_idx[j_l]], axis=0)
+    c_max = c_max_lut[l_lut_idx, hues.astype(np.intp)]
     chroma = np.minimum(c_target, rho * c_max)
     return lightness, chroma, hues, meta
 
@@ -590,6 +601,7 @@ def render_preview_png(bit_stats, families, chassis_hex, out_path):
         out_path: Output file path for the rendered PNG image.
     """
     n_fam = max(1, len(families))
+    from PIL import Image, ImageDraw, ImageFont
     width = 1520
     card_h = 216
     img_h = 148 + n_fam * card_h

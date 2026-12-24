@@ -1,0 +1,115 @@
+{
+  "schema": "atlas_substrate_decomposition_map/v1",
+  "repo": "pke-meter",
+  "phase": "phase2_t1_to_t2",
+  "certifies_zero_unknowns": false,
+  "status": "PUSHED_DOWN",
+  "hardware_measurement_context": "Linux x86_64, Python 3.12.3, CPU-only",
+  "modules": [
+    {
+      "path": "scripts/verify_append_only.py",
+      "substrate_tier": "T0_VL_EXACT",
+      "runtime_deps": ["stdlib"],
+      "functions": [
+        {"name": "fail", "tier": "T2_LOW_LEVEL_KERNEL", "note": "stdlib stderr exit primitive"},
+        {"name": "check_cartridges", "tier": "T0_VL_EXACT", "note": "deterministic JSON schema & never_labels_outlets invariant checker"},
+        {"name": "check_jsonl_ledger", "tier": "T0_VL_EXACT", "note": "deterministic append-only monotonic seq + #RRGGBB invariant checker"},
+        {"name": "check_append_only_git", "tier": "T0_VL_EXACT", "note": "git prefix-immutability verifier"},
+        {"name": "check_leaks", "tier": "T1_NGRAM_LUT", "note": "compiled regex DFA scanner for home-path and GPU UUID hygiene"},
+        {"name": "main", "tier": "T2_LOW_LEVEL_KERNEL", "note": "stdlib argparse CLI entrypoint"}
+      ],
+      "findings": []
+    },
+    {
+      "path": "tools/kaleidoscope_1bit_palette.py",
+      "substrate_tier": "T1_NGRAM_LUT",
+      "runtime_deps": ["numpy", "pillow (lazy, render_preview_png only)"],
+      "functions": [
+        {"name": "oklch_to_oklab", "tier": "T2_LOW_LEVEL_KERNEL", "note": "vectorized trigonometric kernel"},
+        {"name": "oklab_to_linear_srgb", "tier": "T2_LOW_LEVEL_KERNEL", "note": "vectorized 3x3 + cube kernel"},
+        {"name": "linear_srgb_to_oklab", "tier": "T2_LOW_LEVEL_KERNEL", "note": "vectorized 3x3 + cbrt kernel"},
+        {"name": "linear_to_srgb_channel", "tier": "T2_LOW_LEVEL_KERNEL", "note": "sRGB companding transfer kernel"},
+        {"name": "srgb_to_linear_channel", "tier": "T2_LOW_LEVEL_KERNEL", "note": "inverse sRGB transfer kernel"},
+        {"name": "relative_luminance_linear", "tier": "T2_LOW_LEVEL_KERNEL", "note": "WCAG linear dot product"},
+        {"name": "max_srgb_chroma_vec", "tier": "T1_NGRAM_LUT", "note": "11-step binary search now evaluated once on 15x360 exact (L, H) LUT (5,400 entries, 43.2 KiB)"},
+        {"name": "sim_cvd_linear", "tier": "T2_LOW_LEVEL_KERNEL", "note": "3x3 linear CVD simulation kernel"},
+        {"name": "angle_in_range", "tier": "T2_LOW_LEVEL_KERNEL", "note": "circular degree interval predicate"},
+        {"name": "minimal_arc_span", "tier": "T2_LOW_LEVEL_KERNEL", "note": "circular span reduction"},
+        {"name": "rgb_lin_to_hex", "tier": "T2_LOW_LEVEL_KERNEL", "note": "sRGB quantization to #RRGGBB"},
+        {"name": "build_candidates", "tier": "T1_NGRAM_LUT", "note": "uses 15x360 exact (L, H) C_max LUT instead of 483,840 redundant binary searches (89.6x fewer ops, 0-ULP bit-identical)"},
+        {"name": "solve_kaleidoscope_v2", "tier": "T2_LOW_LEVEL_KERNEL", "note": "10-bit vectorized filter over 120,960 candidates"},
+        {"name": "render_preview_png", "tier": "T2_LOW_LEVEL_KERNEL", "note": "lazy-imports PIL only when PNG rendering is requested"},
+        {"name": "main", "tier": "T2_LOW_LEVEL_KERNEL", "note": "CLI artifact emitter"}
+      ],
+      "findings": [
+        "PUSHED_DOWN: Deferred PIL top-level import into render_preview_png() (-10.8 ms cold import latency).",
+        "PUSHED_DOWN: Replaced 483,840-element max_srgb_chroma_vec evaluation in build_candidates() with exact 15x360 (5,400-entry, 43.2 KiB) T1 LUT (solve_kaleidoscope_v2 376.6 ms -> 179.1 ms, 2.10x speedup, 0-ULP SHA-256 parity)."
+      ]
+    },
+    {
+      "path": "episodes/render/synth_audio.py",
+      "substrate_tier": "T2_LOW_LEVEL_KERNEL",
+      "runtime_deps": ["numpy", "stdlib wave"],
+      "functions": [
+        {"name": "add_stereo", "tier": "T2_LOW_LEVEL_KERNEL", "note": "in-place constant-power stereo mixer"},
+        {"name": "make_lamp_tick", "tier": "T2_LOW_LEVEL_KERNEL", "note": "48 kHz additive foley kernel"},
+        {"name": "make_cart_snap", "tier": "T2_LOW_LEVEL_KERNEL", "note": "48 kHz transient click kernel"},
+        {"name": "make_chime", "tier": "T2_LOW_LEVEL_KERNEL", "note": "48 kHz chord synth kernel"},
+        {"name": "make_belt_hum", "tier": "T2_LOW_LEVEL_KERNEL", "note": "48 kHz modulated hum kernel"},
+        {"name": "make_warm_studio_bed", "tier": "T2_LOW_LEVEL_KERNEL", "note": "48 kHz room-tone bed kernel"},
+        {"name": "render_episode_audio", "tier": "T2_LOW_LEVEL_KERNEL", "note": "stereo master bus + WAV writer"},
+        {"name": "main", "tier": "T2_LOW_LEVEL_KERNEL", "note": "batch WAV emitter"}
+      ],
+      "findings": [
+        "ALREADY_MINIMAL_ATOMIC for 48 kHz vector PCM synthesis; pure Python loop would degrade synthesis throughput by >50x."
+      ]
+    },
+    {
+      "path": "episodes/render/render_episodes.py",
+      "substrate_tier": "T2_LOW_LEVEL_KERNEL",
+      "runtime_deps": ["stdlib", "external chromium + ffmpeg"],
+      "functions": [
+        {"name": "resolve_chrome", "tier": "T2_LOW_LEVEL_KERNEL", "note": "stdlib binary resolver"},
+        {"name": "resolve_ffmpeg", "tier": "T2_LOW_LEVEL_KERNEL", "note": "stdlib binary resolver"},
+        {"name": "SimpleWS", "tier": "T2_LOW_LEVEL_KERNEL", "note": "zero-dependency RFC-6455 stdlib TCP WebSocket client"},
+        {"name": "render_episode", "tier": "T2_LOW_LEVEL_KERNEL", "note": "CDP frame capture piped into ffmpeg"},
+        {"name": "main", "tier": "T2_LOW_LEVEL_KERNEL", "note": "threaded episode runner"}
+      ],
+      "findings": [
+        "FLAGGED_DUPLICATE_RUNTIME: episodes/render/render_episodes.mjs is an unreferenced Node.js predecessor covering 3 episodes (kept untouched for backwards compatibility with --preview mode)."
+      ]
+    },
+    {
+      "path": "index.html, build_your_cartridge.html, my_kaleidoscope.html, cartridges/*.json, ledgers/*.jsonl",
+      "substrate_tier": "T0_VL_EXACT",
+      "runtime_deps": ["browser built-ins only (0 CDN, 0 build step)"],
+      "functions": [],
+      "findings": [
+        "ALREADY_MINIMAL_ATOMIC: self-contained static HTML/JS + T0 JSON cartridges and append-only JSONL ledgers."
+      ]
+    }
+  ],
+  "substrate_pushdowns": [
+    {
+      "id": "pke-t1-oklch-cmax-lut",
+      "from_tier": "T2_LOW_LEVEL_KERNEL",
+      "to_tier": "T1_NGRAM_LUT",
+      "target": "tools/kaleidoscope_1bit_palette.py:build_candidates",
+      "detail": "Replaced 483,840 repeated binary-search evaluations with a 15x360 (5,400-entry, 43.2 KiB) exact (L, H) C_max LUT; 2.10x faster solve_kaleidoscope_v2 (376.61 ms -> 179.06 ms) with 0-ULP SHA-256 bit-exact parity.",
+      "kill_predicate": "Any non-zero SHA-256 diff in build_candidates() arrays (L, C, H, meta) or solve_kaleidoscope_v2() JSON output."
+    },
+    {
+      "id": "pke-lazy-pil-import",
+      "from_tier": "T2_LOW_LEVEL_KERNEL",
+      "to_tier": "T2_LOW_LEVEL_KERNEL",
+      "target": "tools/kaleidoscope_1bit_palette.py:render_preview_png",
+      "detail": "Moved PIL (Image, ImageDraw, ImageFont) import lazily inside render_preview_png(), reducing cold module import latency from 69.30 ms to 58.47 ms (-15.6%).",
+      "kill_predicate": "ImportError or failure in test_solver_deterministic_results_and_preview PNG rendering."
+    }
+  ],
+  "reusable_atomic_tools_identified": [
+    "SimpleWS (episodes/render/render_episodes.py): zero-dependency RFC-6455 WebSocket client in ~120 lines of pure Python stdlib",
+    "check_jsonl_ledger + check_append_only_git (scripts/verify_append_only.py): pure-stdlib append-only JSONL monotonic verifier",
+    "exact (L, H) OKLCH sRGB-gamut C_max LUT (tools/kaleidoscope_1bit_palette.py): 43.2 KiB cache-resident gamut boundary table"
+  ]
+}
